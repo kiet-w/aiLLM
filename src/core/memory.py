@@ -38,14 +38,14 @@ class ChatHistory:
         - "role": Chỉ nhận "user" hoặc "model" (thay vì "assistant").
         - "parts": Danh sách chứa đối tượng con với key "text" hoặc "inline_data".
         
-        Cấu trúc đầu ra: [{"role": "user"|"model", "parts": ["content_text"]}]
+        Cấu trúc đầu ra: [{"role": "user"|"model", "parts": [{"text": "content_text"}]}]
         """
         gemini_msgs: list[dict[str, Any]] = []
         for msg in self.history:
             role = "user" if msg["role"] == "user" else "model"
             gemini_msgs.append({
                 "role": role,
-                "parts": [msg["content"]]
+                "parts": [{"text": msg["content"]}]
             })
         return gemini_msgs
 

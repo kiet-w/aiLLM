@@ -4,7 +4,7 @@ import asyncio
 from dotenv import load_dotenv
 load_dotenv()
 
-from src.agent.executor import main_async
+from src.cli.main_loop import main_async
 
 def main():
     try:

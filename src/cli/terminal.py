@@ -1,12 +1,19 @@
 from typing import TYPE_CHECKING, Any
-from src.agent.memory import ChatHistory
 from src.utils.helpers import count_tokens_tiktoken, calculate_cost
 
 if TYPE_CHECKING:
-    from src.models.llm_client import GeminiClient
+    from src.llm import GeminiClient
+    from src.core.memory import ChatHistory
 
-def print_turn_stats(user_msg: str, response_text: str, history: ChatHistory | None, client: "GeminiClient") -> None:
-    # 1. Tính Input Tokens (Tính cả ngữ cảnh cũ nếu có)
+def print_banner() -> None:
+    """In banner giới thiệu chương trình lên terminal."""
+    print("=" * 60)
+    print("   🚀 CHƯƠNG TRÌNH TRÒ CHUYỆN VỚI TRỢ LÝ ẢO LLM (STREAM & ASYNC) 🚀   ")
+    print("=" * 60)
+
+def print_turn_stats(user_msg: str, response_text: str, history: "ChatHistory | None", client: "GeminiClient") -> None:
+    """Tính toán và hiển thị thông số lượng tokens và chi phí ước tính của lượt chat."""
+    # 1. Tính Input Tokens (Tính cả ngữ cảnh lịch sử trước đó nếu có)
     input_tokens = 0
     if history and len(history.history) > 1:
         for msg in history.history[:-1]:
@@ -20,7 +27,7 @@ def print_turn_stats(user_msg: str, response_text: str, history: ChatHistory | N
     total_tokens = input_tokens + output_tokens
     cost = calculate_cost(input_tokens, output_tokens, client.use_local)
     
-    # 3. Lấy thông số thực tế từ API để đối soát
+    # 3. Lấy thông số thực tế từ API để đối soát hiệu năng
     api_usage: Any = getattr(client, "last_usage_metadata", None)
     
     # 4. In kết quả lên màn hình
