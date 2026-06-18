@@ -39,10 +39,10 @@ Tài liệu này chi tiết hóa luồng đi của dữ liệu qua từng chốt
 [src/agent/executor/initialize_client.py](file:///home/baudui/Downloads/llm/src/agent/executor/initialize_client.py) -> Kiểm tra `USE_LOCAL_LLM` từ config để khởi tạo GeminiClient
     │
     ▼ main_async()
-[src/agent/executor/main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py) -> Khởi tạo `ChatHistory`
+[src/agent/executor/main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py) -> Khởi tạo `ChatHistory` và nạp lịch sử cũ từ `chat_history.json`
     │
     ▼ Vòng lặp CLI (while True)
-[src/agent/executor/main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py) -> Lấy user input không chặn qua `loop.run_in_executor(None, input, ...)`
+[src/agent/executor/main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py) -> Lấy user input không chặn qua `asyncio.to_thread(input, ...)`
     │
     ├─► [Nhập "exit" hoặc "quit"] -> In lời tạm biệt và thoát
     └─► [Nhập Tin nhắn khác] -> Chuyển đến Luồng gửi tin nhắn dạng Stream (stream_chat)
@@ -69,7 +69,7 @@ User nhập: "Gravity"
 [src/models/llm_client/stream_chat_async.py](file:///home/baudui/Downloads/llm/src/models/llm_client/stream_chat_async.py) -> Gọi `history.add_user_message("Gravity")`
     │
     ▼ add_user_message() trong memory package
-[src/agent/memory/add_user_message.py](file:///home/baudui/Downloads/llm/src/agent/memory/add_user_message.py) -> Ghi nhận tin nhắn của user vào RAM history
+[src/agent/memory/__init__.py](file:///home/baudui/Downloads/llm/src/agent/memory/__init__.py) -> Ghi nhận tin nhắn của user vào RAM history
     │
     ▼ stream_chat_async() trong llm_client package
 [src/models/llm_client/stream_chat_async.py](file:///home/baudui/Downloads/llm/src/models/llm_client/stream_chat_async.py) -> Gọi `connector.stream_chat_async("Gravity", history)`
@@ -100,10 +100,10 @@ User nhập: "Gravity"
 [src/models/gemini_cloud/stream_chat_async.py](file:///home/baudui/Downloads/llm/src/models/gemini_cloud/stream_chat_async.py) -> Gọi `history.add_model_message(full_response)`
     │
     ▼ add_model_message() trong memory package
-[src/agent/memory/add_model_message.py](file:///home/baudui/Downloads/llm/src/agent/memory/add_model_message.py) -> Cập nhật tin nhắn của model vào RAM history
+[src/agent/memory/__init__.py](file:///home/baudui/Downloads/llm/src/agent/memory/__init__.py) -> Cập nhật tin nhắn của model vào RAM history
     │
     ▼ main_async() (Kết thúc Generator)
-[src/agent/executor/main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py) -> Gọi `cli_helper.print_turn_stats(user_msg, response_text, history, client)`
+[src/agent/executor/main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py) -> Gọi `cli_helper.print_turn_stats(...)` và ghi đĩa qua `history.save_to_file("chat_history.json")`
     │
     ▼ print_turn_stats() trong cli_helper package
 [src/utils/cli_helper/print_turn_stats.py](file:///home/baudui/Downloads/llm/src/utils/cli_helper/print_turn_stats.py) -> Gọi `count_tokens_tiktoken()` và `calculate_cost()` để hiển thị thông số
@@ -126,7 +126,7 @@ User nhập: "Gravity"
 [src/models/llm_client/stream_chat_async.py](file:///home/baudui/Downloads/llm/src/models/llm_client/stream_chat_async.py) -> Gọi `history.add_user_message("Gravity")`
     │
     ▼ add_user_message() trong memory package
-[src/agent/memory/add_user_message.py](file:///home/baudui/Downloads/llm/src/agent/memory/add_user_message.py) -> Ghi nhận tin nhắn vào RAM history
+[src/agent/memory/__init__.py](file:///home/baudui/Downloads/llm/src/agent/memory/__init__.py) -> Ghi nhận tin nhắn vào RAM history
     │
     ▼ stream_chat_async() trong llm_client package
 [src/models/llm_client/stream_chat_async.py](file:///home/baudui/Downloads/llm/src/models/llm_client/stream_chat_async.py) -> Gọi `connector.stream_chat_async("Gravity", history)`
@@ -155,10 +155,10 @@ User nhập: "Gravity"
 [src/models/local_llm/stream_chat_async.py](file:///home/baudui/Downloads/llm/src/models/local_llm/stream_chat_async.py) -> Gọi `history.add_model_message(full_response)`
     │
     ▼ add_model_message() trong memory package
-[src/agent/memory/add_model_message.py](file:///home/baudui/Downloads/llm/src/agent/memory/add_model_message.py) -> Lưu tin nhắn phản hồi của model vào RAM history
+[src/agent/memory/__init__.py](file:///home/baudui/Downloads/llm/src/agent/memory/__init__.py) -> Lưu tin nhắn phản hồi của model vào RAM history
     │
     ▼ main_async() (Kết thúc Generator)
-[src/agent/executor/main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py) -> Gọi `cli_helper.print_turn_stats(user_msg, response_text, history, client)`
+[src/agent/executor/main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py) -> Gọi `cli_helper.print_turn_stats(...)` và ghi đĩa qua `history.save_to_file("chat_history.json")`
     │
     ▼ print_turn_stats() trong cli_helper package
 [src/utils/cli_helper/print_turn_stats.py](file:///home/baudui/Downloads/llm/src/utils/cli_helper/print_turn_stats.py) -> Tính toán và in bảng turn stats ra CLI (chi phí ước tính $0.00 cho Local LLM)

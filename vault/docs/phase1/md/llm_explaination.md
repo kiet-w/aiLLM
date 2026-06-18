@@ -18,22 +18,22 @@ This note is a technical explanation of the LLM model connectors in the LLM proj
 
 ```
 CLI User Input
-     │ (async loop.run_in_executor)
+     │ (async asyncio.to_thread)
      ▼
   main.py          ← Nhận đầu vào CLI, quản lý vòng lặp bất đồng bộ và in kết quả
      │ (stream_chat)
      ▼
-chat/client.py     ← Orchestrator chính, nhận dạng cấu hình và định tuyến cuộc gọi
+src/models/llm_client/ ← Orchestrator chính, nhận dạng cấu hình và định tuyến cuộc gọi
      │
-     ├─► chat/gemini_cloud.py  ← Connector độc lập gọi Cloud Gemini API (Sync/Stream)
-     ├─► chat/local_llm.py     ← Connector độc lập gọi Local LLM Server (Sync/Stream)
-     └─► chat/token_helper.py  ← Tiện ích đếm token và tính toán chi phí
+     ├─► src/models/gemini_cloud/ ← Connector độc lập gọi Cloud Gemini API (Sync/Stream)
+     ├─► src/models/local_llm/    ← Connector độc lập gọi Local LLM Server (Sync/Stream)
+     └─► src/utils/helpers/       ← Tiện ích đếm token và tính toán chi phí
 ```
 
 **Tại sao tách các layer?**
-* **Tách biệt kết nối mô hình**: Bằng việc tách `gemini_cloud.py` và `local_llm.py` ra khỏi lớp điều phối chính `client.py`, chúng ta giảm thiểu sự phức tạp và loại bỏ nguy cơ lỗi import chéo. Nếu cấu trúc API của Google Gemini thay đổi, chúng ta chỉ cần cập nhật `gemini_cloud.py`, các file khác hoàn toàn không bị ảnh hưởng.
-* **Tái sử dụng tiện ích đếm token**: Bộ tiện ích `token_helper.py` được tách biệt hoàn toàn để cả `main.py` (CLI stats), `benchmark.py` (bộ đo lường), hay `client.py` đều có thể import độc lập mà không cần phải khởi tạo toàn bộ kết nối mạng của `GeminiClient`.
-* **Bộ nhớ độc lập**: Lớp `ChatHistory` được giữ trên RAM làm kho lưu trữ hội thoại trung gian và chuyển đổi định dạng tin nhắn riêng cho từng API.
+* **Tách biệt kết nối mô hình**: Bằng việc tách các connector `gemini_cloud` và `local_llm` ra khỏi lớp điều phối chính `llm_client`, chúng ta giảm thiểu sự phức tạp và loại bỏ nguy cơ lỗi import chéo. Nếu cấu trúc API của Google Gemini thay đổi, chúng ta chỉ cần cập nhật `gemini_cloud/`, các file khác hoàn toàn không bị ảnh hưởng.
+* **Tái sử dụng tiện ích đếm token**: Bộ tiện ích `src/utils/helpers/` được tách biệt hoàn toàn để cả `main.py` (CLI stats), `benchmark.py` (bộ đo lường), hay `llm_client` đều có thể import độc lập mà không cần phải khởi tạo toàn bộ kết nối mạng của `GeminiClient`.
+* **Bộ nhớ độc lập**: Lớp `ChatHistory` ([src/agent/memory/__init__.py](file:///home/baudui/Downloads/llm/src/agent/memory/__init__.py)) được giữ trên RAM làm kho lưu trữ hội thoại trung gian, hỗ trợ đọc/ghi file JSON, và tự động chuyển đổi định dạng tin nhắn riêng cho từng API.
 
 ---
 
@@ -54,17 +54,17 @@ chat/client.py     ← Orchestrator chính, nhận dạng cấu hình và địn
 
 ### CLI /main.py (Vòng lặp CLI chat Loop)
 ```
-Client gửi: Câu hỏi từ console qua `input()` bất đồng bộ
+Client gửi: Câu hỏi từ console qua `asyncio.to_thread`
     │
     ▼ main.py (main_async)
     │   → Nhận câu hỏi, kiểm tra điều kiện thoát, in banner.
     │
-    ▼ chat/client.py - stream_chat()
+    ▼ src/models/llm_client - stream_chat()
     │   1. Đưa câu hỏi vào RAM history qua ChatHistory.add_user_message().
     │   2. Ủy quyền cho Connector tương ứng thực hiện cuộc gọi.
     │   3. Nhận luồng phản hồi token qua SSE Stream bất đồng bộ (httpx.AsyncClient.stream).
     │   4. Yield từng token về main.py hiển thị lên màn hình thời gian thực.
-    │   5. Ở chunk cuối, lưu token usage thực tế và cập nhật ChatHistory.add_model_message().
+    │   5. Ở chunk cuối, lưu token usage thực tế, lưu file chat_history.json và cập nhật ChatHistory.add_model_message().
     │
     ▼ Trả về: In kết quả thống kê turn chat (Token count calibrated & Cost USD)
 ```
@@ -209,8 +209,8 @@ LOCAL_MODEL=           # Tên model Local đang cài trên máy (ví dụ: llama
 ## 9. Khi AI agent làm việc với module này
 
 **Trước khi thêm feature mới:**
-- Mọi logic giao tiếp trực tiếp mạng phải được đặt trong Connector tương ứng, tuyệt đối không viết thêm logic trong `chat/client.py`.
-- Các helper tính toán độc lập phải được thêm vào `chat/token_helper.py` để tránh làm phình các file connector.
+- Mọi logic giao tiếp trực tiếp mạng phải được đặt trong Connector tương ứng, tuyệt đối không viết thêm logic trong `src/models/llm_client/`.
+- Các helper tính toán độc lập phải được thêm vào `src/utils/helpers/` để tránh làm phình các file connector.
 
 **Khi sửa các tệp tin:**
 - Luôn giữ nguyên các property `@property client` và `@property local_client` để tránh làm hỏng các file test tự động.

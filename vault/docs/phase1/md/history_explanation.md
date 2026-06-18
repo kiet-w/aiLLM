@@ -8,21 +8,22 @@ description: "Giải thích cơ chế quản lý lịch sử hội thoại ChatH
 ## For future Claude
 This note is a technical explanation of the ChatHistory memory management in the LLM project. It provides architectural details and sequential execution flows for downstream retrieval.
 
-# Tài Liệu Giải Thích Chi Tiết: `chat/history.py` (Memory Component)
+# Tài Liệu Giải Thích Chi Tiết: [src/agent/memory/__init__.py](file:///home/baudui/Downloads/llm/src/agent/memory/__init__.py) (Memory Component)
 
-Tài liệu này phân tích chi tiết cấu trúc, vai trò và mổ xẻ chi tiết từng dòng code bên trong các phương thức của lớp `ChatHistory` trong file [history.py](file:///home/baudui/Downloads/llm/chat/history.py).
+Tài liệu này phân tích chi tiết cấu trúc, vai trò và mổ xẻ chi tiết từng dòng code bên trong các phương thức của lớp `ChatHistory` trong file [__init__.py](file:///home/baudui/Downloads/llm/src/agent/memory/__init__.py).
 
 ---
 
 ## 1. Tổng Quan Kiến Trúc & Vai Trò
 
-Lớp `ChatHistory` hoạt động như một **In-Memory Store (Kho dữ liệu tạm thời trên RAM)**. Nó lưu trữ toàn bộ các tin nhắn trao đổi trong phiên làm việc hiện tại dưới một cấu trúc chuẩn hóa chung, sau đó đóng vai trò là một **Adapter (Bộ chuyển đổi)** chuyển đổi linh hoạt sang định dạng yêu cầu của từng thư viện SDK (Gemini hoặc OpenAI/Local LLM).
+Lớp `ChatHistory` hoạt động như một **In-Memory Store (Kho dữ liệu tạm thời trên RAM)** kết hợp **File Persistence (Lưu trữ bền vững ra đĩa)**. Nó lưu trữ toàn bộ các tin nhắn trao đổi dưới một cấu trúc chuẩn hóa chung, hỗ trợ lưu và tải dữ liệu dạng tệp tin JSON giữa các phiên chạy, sau đó đóng vai trò là một **Adapter (Bộ chuyển đổi)** chuyển đổi linh hoạt sang định dạng yêu cầu của từng thư viện SDK (Gemini hoặc OpenAI/Local LLM).
 
 ---
 
 ## 2. Dependencies
 
-- **Dependencies**: Không có (`None`). Lớp này được xây dựng hoàn toàn bằng kiểu dữ liệu có sẵn của Python (`list` và `dict`), không cần cài thêm bất kỳ thư viện bên ngoài nào, giúp tối ưu hóa RAM tối đa.
+- **`json`**: Sử dụng để mã hóa và giải mã dữ liệu tin nhắn hội thoại khi lưu hoặc đọc từ ổ đĩa.
+- **`os`**: Sử dụng để kiểm tra sự tồn tại của tệp tin lịch sử trên đĩa (`os.path.exists()`).
 
 ---
 
@@ -30,96 +31,96 @@ Lớp `ChatHistory` hoạt động như một **In-Memory Store (Kho dữ liệu
 
 ### 3.1. Phương thức khởi tạo `__init__`
 ```python
-def __init__(self):
+def __init__(self) -> None:
+    self.history: list[dict[str, str]] = []
+    self.last_usage_metadata: dict[str, int] | None = None
 ```
-#### Chi tiết dòng xử lý bên trong:
-```python
-self.history = []
-```
-* **Giải thích**: Khởi tạo thuộc tính `self.history` là một list rỗng. Định dạng thiết kế chuẩn hóa của mỗi phần tử tin nhắn trong list này là một Dictionary gồm 2 khóa:
-  * `"role"`: Vai trò của thực thể phát tin nhắn (`"user"` đại diện cho người dùng, `"assistant"` đại diện cho mô hình LLM).
-  * `"content"`: Nội dung tin nhắn dạng chuỗi ký tự (`str`).
+*   **`self.history`**: Khởi tạo danh sách tin nhắn rỗng. Mỗi phần tử tin nhắn trong list này là một Dictionary gồm 2 khóa:
+    *   `"role"`: Vai trò của thực thể phát tin nhắn (`"user"` hoặc `"assistant"`).
+    *   `"content"`: Nội dung tin nhắn dạng chuỗi ký tự (`str`).
+*   **`self.last_usage_metadata`**: Lưu cấu hình số lượng token tiêu thụ thực tế của lượt chat vừa qua.
 
 ---
 
 ### 3.2. Phương thức ghi nhận tin user `add_user_message`
 ```python
-def add_user_message(self, message: str):
+def add_user_message(self, message: str) -> None:
+    self.history.append({"role": "user", "content": message})
 ```
-#### Chi tiết dòng xử lý bên trong:
-```python
-self.history.append({"role": "user", "content": message})
-```
-* **Giải thích**: 
-  * Tham số đầu vào `message` chứa chuỗi câu hỏi người dùng nhập từ bàn phím.
-  * Sử dụng phương thức `.append()` của Python List để thêm một dictionary tin nhắn mới vào cuối danh sách lịch sử.
-  * Đặt giá trị `"role"` cố định là `"user"` để báo hiệu đây là dữ liệu đầu vào của người dùng.
+*   Thêm phần tử mới vào danh sách lịch sử với vai trò `"role": "user"`.
 
 ---
 
 ### 3.3. Phương thức ghi nhận tin AI `add_model_message`
 ```python
-def add_model_message(self, message: str):
+def add_model_message(self, message: str) -> None:
+    self.history.append({"role": "assistant", "content": message})
 ```
-#### Chi tiết dòng xử lý bên trong:
-```python
-self.history.append({"role": "assistant", "content": message})
-```
-* **Giải thích**: 
-  * Tham số đầu vào `message` chứa chuỗi văn bản phản hồi vừa nhận về từ API của mô hình AI.
-  * Thêm phần tử mới vào danh sách lịch sử với khóa `"role"` được đặt cố định là `"assistant"` (vai trò trợ lý ảo theo chuẩn OpenAI Chat Completion API).
+*   Thêm phần tử mới vào danh sách lịch sử với vai trò `"role": "assistant"` (theo chuẩn OpenAI Chat Completion API).
 
 ---
 
 ### 3.4. Phương thức chuyển đổi định dạng Gemini `get_gemini_messages`
 ```python
-def get_gemini_messages(self) -> list:
+def get_gemini_messages(self) -> list[dict[str, Any]]:
+    gemini_msgs: list[dict[str, Any]] = []
+    for msg in self.history:
+        role = "user" if msg["role"] == "user" else "model"
+        gemini_msgs.append({
+            "role": role,
+            "parts": [msg["content"]]
+        })
+    return gemini_msgs
 ```
-#### Chi tiết các dòng xử lý bên trong:
-
-1. **Khởi tạo danh sách kết quả rỗng**:
-   ```python
-   gemini_msgs = []
-   ```
-
-2. **Duyệt qua lịch sử tin nhắn và ánh xạ cấu trúc**:
-   ```python
-   for msg in self.history:
-       role = "user" if msg["role"] == "user" else "model"
-       gemini_msgs.append({"role": role, "parts": [msg["content"]]})
-   ```
-   * **Giải thích**: 
-     * Sử dụng vòng lặp `for` để quét qua từng tin nhắn trong bộ nhớ chung `self.history`.
-     * **Ánh xạ vai trò (Role mapping)**: Google Gemini SDK yêu cầu vai trò của AI phản hồi phải là `"model"`, trong khi định dạng lưu trữ chung của ta đang là `"assistant"`. Phép gán điều kiện rút gọn `role = "user" if msg["role"] == "user" else "model"` sẽ đổi `"assistant"` thành `"model"`, và giữ nguyên `"user"`.
-     * **Ánh xạ nội dung (Content mapping)**: SDK của Gemini yêu cầu nội dung tin nhắn không phải là chuỗi đơn lẻ mà phải nằm trong một mảng `parts` (để hỗ trợ tin nhắn đa phương tiện gồm hình ảnh, tài liệu,...). Do đó ta bọc nội dung vào mảng: `"parts": [msg["content"]]`.
-     * Append tin nhắn đã định dạng mới vào danh sách kết quả `gemini_msgs`.
-
-3. **Trả về kết quả**:
-   ```python
-   return gemini_msgs
-   ```
-   * **Giải thích**: Trả về danh sách đã chuyển đổi để truyền trực tiếp vào tham số `contents` của phương thức `generate_content` của SDK Gemini.
+*   **Ánh xạ vai trò (Role mapping)**: Chuyển đổi `"assistant"` thành `"model"` theo đúng yêu cầu của Google Gemini API.
+*   **Ánh xạ nội dung (Content mapping)**: Gemini API yêu cầu bọc chuỗi nội dung vào mảng `parts`: `"parts": [msg["content"]]`.
 
 ---
 
 ### 3.5. Phương thức lấy định dạng OpenAI `get_openai_messages`
 ```python
-def get_openai_messages(self) -> list:
+def get_openai_messages(self) -> list[dict[str, str]]:
+    return list(self.history)
 ```
-#### Chi tiết dòng xử lý bên trong:
-```python
-return self.history
-```
-* **Giải thích**: Trả về trực tiếp danh sách `self.history` mà không cần xử lý hay lặp qua để chuyển đổi. Lý do là định dạng lưu trữ nội bộ của lớp này (`{"role": "user" | "assistant", "content": str}`) được thiết kế trùng khớp hoàn toàn với cấu trúc mảng `messages` yêu cầu bởi OpenAI Chat Completion API và các API tương thích của Ollama / LM Studio.
+*   **Trả về bản sao**: Thay vì trả về tham chiếu trực tiếp của `self.history` dễ gây ra các hiệu ứng đột biến dữ liệu không mong muốn (in-place list mutation side-effects) ở các phần xử lý bên ngoài, phương thức này trả về một danh sách bản sao nông (`list(self.history)`) giúp code an toàn và tránh gây lỗi trong quá trình kiểm thử.
 
 ---
 
 ### 3.6. Phương thức giải phóng bộ nhớ `clear`
 ```python
-def clear(self):
+def clear(self) -> None:
+    self.history = []
 ```
-#### Chi tiết dòng xử lý bên trong:
+*   **Giải thích**: Gán lại thuộc tính `self.history` thành một mảng rỗng. Thao tác này giúp giải phóng bộ nhớ RAM chứa các chuỗi tin nhắn cũ và chuẩn bị trạng thái sạch để bắt đầu một phiên chat hoặc chủ đề hội thoại mới.
+
+---
+
+### 3.7. Phương thức lưu tệp tin `save_to_file`
 ```python
-self.history = []
+def save_to_file(self, file_path: str) -> None:
+    with open(file_path, "w", encoding="utf-8") as f:
+        json.dump(self.history, f, ensure_ascii=False, indent=2)
 ```
-* **Giải thích**: Gán lại thuộc tính `self.history` thành một mảng rỗng. Thao tác này giúp giải phóng bộ nhớ RAM chứa các chuỗi tin nhắn cũ và chuẩn bị trạng thái sạch để bắt đầu một phiên chat hoặc chủ đề hội thoại mới.
+*   **Giải thích**: Sử dụng khối lệnh `with open` để mở file an toàn, ghi dữ liệu lịch sử dạng JSON có thụt lề thụt dòng thụt đầu dòng rõ đẹp (`indent=2`) và hỗ trợ bảng mã UTF-8 đầy đủ.
+
+---
+
+### 3.8. Phương thức nạp tệp tin `load_from_file`
+```python
+def load_from_file(self, file_path: str) -> None:
+    if os.path.exists(file_path):
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                self.history = json.load(f)
+        except Exception as e:
+            print(f"⚠️ Không thể nạp lịch sử chat từ file {file_path}: {e}")
+```
+*   **Giải thích**:
+    *   Kiểm tra tệp tin lịch sử có tồn tại trên ổ đĩa hay không thông qua `os.path.exists()`.
+    *   Nếu có, thực hiện nạp và phân tích cú pháp dữ liệu JSON đưa lại vào thuộc tính `self.history`. Nếu file lỗi hoặc hỏng cấu trúc, chương trình sẽ bắt lỗi `Exception` và in cảnh báo thay vì bị crash.
+
+---
+
+## 4. Mẫu thiết kế & Kỹ thuật áp dụng
+*   **Consolidated Inline Class Design**: Tất cả các phương thức bổ trợ được đưa trực tiếp vào trong lớp `ChatHistory` thay vì tách thành từng file riêng lẻ. Điều này làm tăng khả năng đọc hiểu, bảo trì và đảm bảo tính đóng gói (encapsulation) tốt hơn theo chuẩn thiết kế hướng đối tượng trong Python.
+*   **JSON Serialization/Deserialization**: Chuyển đổi trạng thái đối tượng sang tệp văn bản tĩnh trên đĩa cứng giúp giải quyết triệt để yêu cầu bền vững hóa dữ liệu của Phase 1.

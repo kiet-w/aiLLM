@@ -25,7 +25,7 @@ Hệ thống được thiết kế theo mô hình **Kiến trúc phân lớp (La
 3. **Lớp Kết nối Dịch vụ (Connector Layer)**: 
    * [src/models/gemini_cloud/](file:///home/baudui/Downloads/llm/src/models/gemini_cloud/) (`GeminiCloudConnector`) kết nối qua giao thức HTTPS SSE với Google Gemini API.
    * [src/models/local_llm/](file:///home/baudui/Downloads/llm/src/models/local_llm/) (`LocalLLMConnector`) kết nối qua HTTP REST với máy chủ Local LLM chạy cục bộ (Ollama/vLLM).
-4. **Lớp Quản lý Lịch sử (Memory Layer)**: [src/agent/memory/](file:///home/baudui/Downloads/llm/src/agent/memory/) (`ChatHistory`) lưu giữ lịch sử trò chuyện trong RAM và cung cấp các hàm định dạng tin nhắn chuẩn hóa cho từng loại API khác nhau.
+4. **Lớp Quản lý Lịch sử (Memory Layer)**: [src/agent/memory/](file:///home/baudui/Downloads/llm/src/agent/memory/) (`ChatHistory`) lưu giữ lịch sử trò chuyện trong RAM, đồng bộ xuống đĩa dưới dạng `chat_history.json`, và cung cấp các hàm định dạng tin nhắn chuẩn hóa cho từng loại API khác nhau.
 5. **Lớp Tiện ích & Đo lường (Utility & Statistics Layer)**: [src/utils/helpers/](file:///home/baudui/Downloads/llm/src/utils/helpers/) thực hiện các tính toán đo lường token (`count_tokens_tiktoken.py`) và chi phí (`calculate_cost.py`).
 
 ---
@@ -40,8 +40,8 @@ Sơ đồ tổng quan liên kết chặt chẽ các thành phần mã nguồn sa
 ---
 
 ## 3. Luồng dữ liệu tổng quát (End-to-End Data Flow)
-1. **Bootstrapping**: Hệ thống nạp file `.env`, gọi `initialize_client` để khởi tạo `GeminiClient` cùng với connector tương ứng (`LocalLLMConnector` hoặc `GeminiCloudConnector`) và khởi tạo vùng nhớ `ChatHistory`.
-2. **Waiting for Input**: Chương trình chạy một Side Thread để nhận input từ người dùng qua hàm `input()`, giúp Event Loop của Luồng chính (Main Thread) không bị chặn (Non-blocking).
+1. **Bootstrapping**: Hệ thống nạp cấu hình qua `load_dotenv()` tại các entry points, gọi `initialize_client` để khởi tạo `GeminiClient` cùng với connector tương ứng (`LocalLLMConnector` hoặc `GeminiCloudConnector`) và khởi tạo vùng nhớ `ChatHistory`.
+2. **Waiting for Input**: Chương trình sử dụng `asyncio.to_thread(input, ...)` để nhận input từ người dùng mà không chặn Event Loop của Luồng chính (Main Thread).
 3. **Execution & Routing**: 
    * Tin nhắn của người dùng được đẩy vào `ChatHistory` thông qua `add_user_message()`.
    * Lớp `GeminiClient` gọi phương thức `stream_chat_async` để điều hướng yêu cầu đến Connector tương ứng.

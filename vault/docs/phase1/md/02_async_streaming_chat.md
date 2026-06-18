@@ -47,7 +47,7 @@ Sơ đồ chi tiết cho từng nhánh kết nối:
 6. **Usage Metadata Extraction**:
    * Ở các chunk cuối cùng, trích xuất trường `usageMetadata` (chứa `promptTokenCount`, `candidatesTokenCount`, `totalTokenCount`).
    * Lưu thông số này vào `connector.last_usage_metadata` và đồng bộ sang `history.last_usage_metadata`.
-7. **Save response**: Gọi `history.add_model_message(full_response)` để ghi nhận câu trả lời hoàn chỉnh của mô hình vào RAM.
+7. **Save response**: Gọi `history.add_model_message(full_response)` để ghi nhận câu trả lời hoàn chỉnh của mô hình vào bộ nhớ RAM. Sau đó, tại vòng lặp CLI chính (`main_async.py`), chương trình gọi `history.save_to_file("chat_history.json")` để đồng bộ lịch sử hội thoại xuống đĩa dưới dạng tệp JSON.
 
 ---
 
@@ -85,7 +85,7 @@ Sơ đồ chi tiết cho từng nhánh kết nối:
 5. **Usage Extraction**:
    * Đọc trường `usage` ở chunk cuối cùng để lấy thông tin token tiêu thụ thực tế của Local LLM (Ollama).
    * Lưu thông số vào `history.last_usage_metadata`.
-6. **Save response**: Ghi nhận tin nhắn phản hồi hoàn chỉnh của mô hình vào `ChatHistory`.
+6. **Save response**: Ghi nhận tin nhắn phản hồi hoàn chỉnh của mô hình vào `ChatHistory` thông qua `add_model_message()`, và lưu bền vững lịch sử này xuống đĩa (`chat_history.json`) tại vòng lặp điều phối chính.
 
 ---
 

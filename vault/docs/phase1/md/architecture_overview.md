@@ -58,20 +58,20 @@ Toàn bộ luồng ứng dụng được điều phối trong **`src/agent/execu
 
 ### **Điểm đặc biệt:**
 
-*   **Mã hóa bất thường**: Một mẫu mã hóa không thông thường được sử dụng là các phương thức lớp thường được định nghĩa trong các file riêng biệt và sau đó được gán vào định nghĩa lớp trong file `__init__.py` tương ứng.
+*   **Mã hóa bất thường và Refactor**: Ban đầu, các phương thức của lớp `ChatHistory` được định nghĩa trong các file riêng biệt rồi được gán động vào lớp trong `__init__.py`. Sau đó, các phương thức này đã được refactor tích hợp trực tiếp (inline) vào `src/agent/memory/__init__.py`. Tuy nhiên, các connector của `GeminiClient` (`GeminiCloudConnector` và `LocalLLMConnector`) vẫn giữ nguyên pattern gán động này.
 
 ### **Luồng Chính (Main Flow) - Điều phối ứng dụng Chat:**
 
 Luồng chính của ứng dụng được điều phối bởi **`src/agent/executor/main_async.py`**, hoạt động như "Composition Root" và chứa vòng lặp trò chuyện chính.
 
 1.  **Khởi tạo**: Khởi tạo `GeminiClient` (giao diện trung tâm) và đối tượng `ChatHistory` (quản lý lịch sử cuộc trò chuyện).
-2.  **Nhận Input từ Người dùng**: Trong vòng lặp chính, ứng dụng chờ nhận tin nhắn từ người dùng (`user_msg`). Việc này được thực hiện một cách không chặn thông qua `loop.run_in_executor` để giữ cho vòng lặp sự kiện `asyncio` luôn sẵn sàng.
+2.  **Nhận Input từ Người dùng**: Trong vòng lặp chính, ứng dụng chờ nhận tin nhắn từ người dùng (`user_msg`). Việc này được thực hiện một cách không chặn thông qua `asyncio.to_thread` để giữ cho vòng lặp sự kiện `asyncio` luôn sẵn sàng.
 3.  **Gọi LLM và Streaming**:
     *   `GeminiClient` nhận `user_msg` và ủy quyền cuộc gọi tới phương thức streaming (`stream_chat_async`) của `connector` đang hoạt động (có thể là `GeminiCloudConnector` hoặc `LocalLLMConnector`).
     *   `Connector` tương ứng (Cloud hoặc Local) thực hiện yêu cầu HTTP đến API LLM và bắt đầu streaming phản hồi.
     *   Các token phản hồi được stream trở lại qua các lớp và in ra console theo thời gian thực.
 4.  **Lưu Lịch sử và Thống kê**:
-    *   Sau khi stream hoàn tất, tin nhắn phản hồi của mô hình được thêm vào `ChatHistory`.
+    *   Sau khi stream hoàn tất, tin nhắn phản hồi của mô hình được thêm vào `ChatHistory`. Đồng thời lịch sử hội thoại được lưu tự động xuống đĩa dưới dạng file JSON (`chat_history.json`) thông qua hàm `save_to_file()`.
     *   Ứng dụng tính toán và in ra các thống kê chi tiết về token và chi phí (`usageMetadata`) cho lượt trò chuyện đó, sử dụng các tiện ích từ thư mục `src/utils`.
 5.  **Lặp lại**: Vòng lặp tiếp tục, chờ input mới từ người dùng.
 
