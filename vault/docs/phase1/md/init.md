@@ -24,9 +24,9 @@ Dưới đây là liên kết tới các sơ đồ dạng ảnh SVG gốc và b�
 
 | Sơ đồ SVG (Mở xem) | Bảng vẽ Excalidraw (Ghi chú) | Mô tả |
 | :--- | :--- | :--- |
-| [[system_complete_overview.svg|system_complete_overview.svg]] | [[system_complete_overview.excalidraw|Ghi chú Sơ đồ Tổng quan]] | Tổng quan toàn bộ I/O |
-| [[app_bootstrapping.svg|app_bootstrapping.svg]] | [[app_bootstrapping.excalidraw|Ghi chú Sơ đồ Khởi chạy]] | Bootstrapping & CLI loop |
-| [[dataflow_gemini_cloud.svg|dataflow_gemini_cloud.svg]] | [[dataflow_gemini_cloud.excalidraw|Ghi chú Sơ đồ Cloud API]] | Nhánh Cloud Gemini |
-| [[dataflow_local_llm.svg|dataflow_local_llm.svg]] | [[dataflow_local_llm.excalidraw|Ghi chú Sơ đồ Local LLM]] | Nhánh Local Ollama |
-| [[helpers_dataflow.svg|helpers_dataflow.svg]] | [[helpers_dataflow.excalidraw|Ghi chú Sơ đồ Helpers]] | Đếm token & Cost |
-| [[side_thread_flow.svg|side_thread_flow.svg]] | [[side_thread_flow.excalidraw|Ghi chú Sơ đồ Threading]] | Phân tách Side Thread |
+| [[../diagram/system_complete_overview.svg|system_complete_overview.svg]] | [[../diagram/system_complete_overview.excalidraw|Ghi chú Sơ đồ Tổng quan]] | Tổng quan toàn bộ I/O |
+| [[../diagram/app_bootstrapping.svg|app_bootstrapping.svg]] | [[../diagram/app_bootstrapping.excalidraw|Ghi chú Sơ đồ Khởi chạy]] | Bootstrapping & CLI loop |
+| [[../diagram/dataflow_gemini_cloud.svg|dataflow_gemini_cloud.svg]] | [[../diagram/dataflow_gemini_cloud.excalidraw|Ghi chú Sơ đồ Cloud API]] | Nhánh Cloud Gemini |
+| [[../diagram/dataflow_local_llm.svg|dataflow_local_llm.svg]] | [[../diagram/dataflow_local_llm.excalidraw|Ghi chú Sơ đồ Local LLM]] | Nhánh Local Ollama |
+| [[../diagram/helpers_dataflow.svg|helpers_dataflow.svg]] | [[../diagram/helpers_dataflow.excalidraw|Ghi chú Sơ đồ Helpers]] | Đếm token & Cost |
+| [[../diagram/side_thread_flow.svg|side_thread_flow.svg]] | [[../diagram/side_thread_flow.excalidraw|Ghi chú Sơ đồ Threading]] | Phân tách Side Thread |

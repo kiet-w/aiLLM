@@ -12,9 +12,9 @@ This note details the bootstrapping sequence of the LLM application, explaining 
 
 Sơ đồ chi tiết luồng khởi chạy:
 
-![[app_bootstrapping.svg]]
+![[../diagram/app_bootstrapping.svg]]
 
-👉 **[[app_bootstrapping.excalidraw|Mở bảng vẽ Excalidraw để ghi chú]]**
+👉 **[[../diagram/app_bootstrapping.excalidraw|Mở bảng vẽ Excalidraw để chỉnh sửa]]**
 
 ---
 

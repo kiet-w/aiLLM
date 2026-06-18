@@ -14,15 +14,15 @@ Tài liệu này chi tiết hóa luồng đi của dữ liệu qua từng chốt
 
 ## Sơ đồ Tổng quan Toàn bộ Hệ thống (System Complete Overview Map)
 
-![[system_complete_overview.svg]]
+![[../diagram/system_complete_overview.svg]]
 
-👉 **[[system_complete_overview.svg|Click vào đây để mở ảnh gốc và Zoom phóng to thoải mái]]**
+👉 **[[../diagram/system_complete_overview.svg|Click vào đây để mở ảnh gốc và Zoom phóng to thoải mái]]**
 
 ---
 
 ## 1. Luồng khởi chạy ứng dụng (Application Bootstrapping & Input Loop)
 
-![[app_bootstrapping.svg]]
+![[../diagram/app_bootstrapping.svg]]
 ```
 [User/Terminal] -> Khởi chạy `python main.py`
     │
@@ -54,7 +54,7 @@ Tài liệu này chi tiết hóa luồng đi của dữ liệu qua từng chốt
 
 ### 2.1. Nhánh Cloud Gemini (`use_local = False`)
 
-![[dataflow_gemini_cloud.svg]]
+![[../diagram/dataflow_gemini_cloud.svg]]
 
 ```
 User nhập: "Gravity"
@@ -111,7 +111,7 @@ User nhập: "Gravity"
 
 ### 2.2. Nhánh Local LLM (`use_local = True`)
 
-![[dataflow_local_llm.svg]]
+![[../diagram/dataflow_local_llm.svg]]
 
 ```
 User nhập: "Gravity"
@@ -168,7 +168,7 @@ User nhập: "Gravity"
 
 ## 3. Chi tiết luồng dữ liệu cho phương thức đếm token (count_tokens_tiktoken)
 
-![[helpers_dataflow.svg]]
+![[../diagram/helpers_dataflow.svg]]
 ```
 Hàm gọi: `count_tokens_tiktoken(text, is_local, is_input)`
     │

@@ -14,9 +14,9 @@ Sơ đồ chi tiết cho từng nhánh kết nối:
 
 ## 2.1. Nhánh Cloud Gemini (`use_local = False`)
 
-![[dataflow_gemini_cloud.svg]]
+![[../diagram/dataflow_gemini_cloud.svg]]
 
-👉 **[[dataflow_gemini_cloud.excalidraw|Mở bảng vẽ Excalidraw để ghi chú]]**
+👉 **[[../diagram/dataflow_gemini_cloud.excalidraw|Mở bảng vẽ Excalidraw để chỉnh sửa]]**
 
 ---
 
@@ -53,9 +53,9 @@ Sơ đồ chi tiết cho từng nhánh kết nối:
 
 ## 2.2. Nhánh Local LLM (`use_local = True`)
 
-![[dataflow_local_llm.svg]]
+![[../diagram/dataflow_local_llm.svg]]
 
-👉 **[[dataflow_local_llm.excalidraw|Mở bảng vẽ Excalidraw để ghi chú]]**
+👉 **[[../diagram/dataflow_local_llm.excalidraw|Mở bảng vẽ Excalidraw để chỉnh sửa]]**
 
 ---
 

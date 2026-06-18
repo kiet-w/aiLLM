@@ -12,7 +12,7 @@ This note is a technical explanation of the asynchronous streaming chat in the L
 
 Tài liệu này giải thích chi tiết toàn bộ thiết kế, kiến trúc phân tách mô-đun, dependencies, luồng dữ liệu, phân tích mã nguồn và kết quả kiểm thử của tính năng **Async Stream Chat** mới được triển khai trong Phase 1 theo chuẩn `/nestjs-explain`.
 
-![[dataflow_async_stream.svg]]
+![[../diagram/dataflow_async_stream.svg]]
 
 ---
 

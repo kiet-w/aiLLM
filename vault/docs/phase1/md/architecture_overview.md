@@ -14,7 +14,7 @@ Dự án này là một ứng dụng trò chuyện không đồng bộ (asynchro
 
 ### **Tổng quan Kiến trúc và Luồng Dữ liệu:**
 
-![[architecture_overview.svg]]
+![[../diagram/architecture_overview.svg]]
 
 Kiến trúc cốt lõi của ứng dụng dựa trên **Mẫu thiết kế Strategy Pattern**, được triển khai trong thư mục `src/models`.
 

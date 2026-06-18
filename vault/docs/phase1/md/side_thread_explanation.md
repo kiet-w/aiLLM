@@ -53,9 +53,9 @@ user_msg = (await asyncio.to_thread(input, "\n👤 Bạn: ")).strip()
 
 Dưới đây là sơ đồ luồng dữ liệu và trạng thái hoạt động giữa Luồng chính (Event Loop) và Luồng phụ (Side Thread):
 
-![[side_thread_flow.svg]]
+![[../diagram/side_thread_flow.svg]]
 
-👉 **[[side_thread_flow.excalidraw|Mở bảng vẽ Excalidraw để ghi chú]]**
+👉 **[[../diagram/side_thread_flow.excalidraw|Mở bảng vẽ Excalidraw để chỉnh sửa]]**
 
 ```
  Luồng chính (Event Loop Thread)                  Luồng phụ (Side Thread Pool)

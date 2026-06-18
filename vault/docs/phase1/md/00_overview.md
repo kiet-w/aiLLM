@@ -12,9 +12,9 @@ This note provides the system complete overview map, detailing the sequential fl
 
 Dưới đây là sơ đồ chi tiết biểu diễn toàn cảnh hệ thống:
 
-![[system_complete_overview.svg]]
+![[../diagram/system_complete_overview.svg]]
 
-👉 **[[system_complete_overview.excalidraw|Mở bản vẽ Excalidraw để ghi chú]]**
+👉 **[[../diagram/system_complete_overview.excalidraw|Mở bản vẽ Excalidraw để chỉnh sửa]]**
 
 ---
 

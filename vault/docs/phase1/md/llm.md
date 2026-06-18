@@ -10,7 +10,7 @@ This note is a technical explanation of the LLM dataflow and models in the LLM p
 
 # LLM Project Documentation
 
-![[architecture_overview.svg]]
+![[../diagram/architecture_overview.svg]]
 
 ## 1. Tổng quan Kiến trúc (Component Overview)
 

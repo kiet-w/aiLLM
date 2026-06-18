@@ -12,9 +12,9 @@ This note explains the logic behind local token counting, specifying how it leve
 
 Sơ đồ chi tiết logic đếm token:
 
-![[helpers_dataflow.svg]]
+![[../diagram/helpers_dataflow.svg]]
 
-👉 **[[helpers_dataflow.excalidraw|Mở bảng vẽ Excalidraw để ghi chú]]**
+👉 **[[../diagram/helpers_dataflow.excalidraw|Mở bảng vẽ Excalidraw để chỉnh sửa]]**
 
 ---
 

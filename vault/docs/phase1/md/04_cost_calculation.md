@@ -12,9 +12,9 @@ This note documents the cost calculation logic, outlining free local execution c
 
 Sơ đồ chi tiết thuật toán tính chi phí nằm trong:
 
-![[helpers_dataflow.svg]]
+![[../diagram/helpers_dataflow.svg]]
 
-👉 **[[helpers_dataflow.excalidraw|Mở bảng vẽ Excalidraw để ghi chú]]**
+👉 **[[../diagram/helpers_dataflow.excalidraw|Mở bảng vẽ Excalidraw để chỉnh sửa]]**
 
 ---
 
