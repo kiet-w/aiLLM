@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0284c7"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#94a3b8" flood-opacity="0.18"/>
+    </filter>
+    <filter id="shadow-lg" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#64748b" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1500" height="900" rx="0" fill="#f8fafc"/>
+
+  <!-- Title -->
+  <text x="40" y="44" font-weight="800" font-size="34" fill="#0f172a">Event Loop — Vòng lặp sự kiện (3 bước)</text>
+  <text x="40" y="70" font-weight="400" font-size="16" fill="#475569">Chu trình vô hạn chạy trên Main Thread — Trái tim của asyncio</text>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- LEFT: asyncio.run() explanation panel                   -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <rect x="30" y="96" width="380" height="310" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="50" y="128" font-weight="700" font-size="17" fill="#0f172a">Khởi tạo Event Loop</text>
+
+  <!-- Code box -->
+  <rect x="48" y="142" width="344" height="48" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="64" y="163" font-family="'Courier New', monospace" font-size="13" fill="#0c4a6e" font-weight="700">asyncio.run(main_async())</text>
+  <text x="64" y="180" font-family="'Courier New', monospace" font-size="12" fill="#475569">tại main.py — Dòng 11</text>
+
+  <!-- 3 việc -->
+  <text x="50" y="214" font-weight="700" font-size="14" fill="#0f172a">asyncio.run() thực hiện 3 việc:</text>
+
+  <rect x="48" y="226" width="344" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="62" y="249" font-size="14" fill="#14532d" font-weight="600">❶ Tạo Event Loop mới</text>
+
+  <rect x="48" y="270" width="344" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="62" y="293" font-size="14" fill="#14532d" font-weight="600">❷ Đăng ký main_async() làm root task</text>
+
+  <rect x="48" y="314" width="344" height="36" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="62" y="337" font-size="14" fill="#14532d" font-weight="600">❸ Chạy Event Loop → khi main_async() xong</text>
+
+  <!-- Arrow from asyncio panel to cycle panel -->
+  <line x1="410" y1="250" x2="448" y2="250" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- Key note panel: ONE event loop -->
+  <rect x="30" y="424" width="380" height="78" rx="16" fill="#fff7ed" stroke="#f97316" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="50" y="452" font-weight="700" font-size="15" fill="#9a3412">⚠ Quy tắc quan trọng</text>
+  <text x="50" y="474" font-size="13" fill="#78350f" font-weight="600">Toàn bộ chương trình chỉ có MỘT Event Loop</text>
+  <text x="50" y="492" font-size="13" fill="#78350f" font-weight="600">duy nhất chạy trên MỘT Main Thread duy nhất.</text>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- CENTER: The 3-step cycle panel                          -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <rect x="458" y="96" width="720" height="770" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow-lg)"/>
+
+  <!-- Panel header -->
+  <rect x="458" y="96" width="720" height="52" rx="20" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <rect x="458" y="128" width="720" height="20" fill="#e0f2fe"/>
+  <text x="680" y="130" font-weight="800" font-size="20" fill="#0c4a6e" text-anchor="middle">♻ Event Loop Cycle — Main Thread (Luồng chính)</text>
+
+  <!-- Circular arrow background hint -->
+  <circle cx="818" cy="480" r="220" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="12 8"/>
+
+  <!-- ── STEP ① ── Top of circle -->
+  <rect x="618" y="172" width="400" height="120" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="618" y="172" width="400" height="36" rx="16" fill="#16a34a"/>
+  <rect x="618" y="192" width="400" height="16" fill="#16a34a"/>
+  <text x="818" y="196" text-anchor="middle" font-weight="800" font-size="17" fill="#ffffff">① Kiểm tra Ready Queue</text>
+  <text x="636" y="232" font-size="14" fill="#14532d" font-weight="600">Kiểm tra hàng đợi sẵn sàng (Ready Queue)</text>
+  <text x="636" y="254" font-size="13" fill="#14532d">→ Có coroutine nào sẵn sàng chạy không?</text>
+  <text x="636" y="278" font-family="'Courier New', monospace" font-size="12" fill="#475569">dequeue next runnable coroutine</text>
+
+  <!-- ── STEP ② ── Right side of circle -->
+  <rect x="858" y="388" width="300" height="150" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="858" y="388" width="300" height="36" rx="16" fill="#16a34a"/>
+  <rect x="858" y="408" width="300" height="16" fill="#16a34a"/>
+  <text x="1008" y="412" text-anchor="middle" font-weight="800" font-size="17" fill="#ffffff">② Chạy Coroutine</text>
+  <text x="876" y="448" font-size="14" fill="#14532d" font-weight="600">Chạy coroutine sẵn sàng</text>
+  <text x="876" y="470" font-size="13" fill="#14532d">cho đến khi gặp lệnh:</text>
+  <text x="876" y="492" font-family="'Courier New', monospace" font-size="13" fill="#0c4a6e" font-weight="700">  await  → tạm dừng (yield)</text>
+  <text x="876" y="512" font-size="13" fill="#14532d">hoặc coroutine kết thúc (return)</text>
+  <text x="876" y="530" font-family="'Courier New', monospace" font-size="12" fill="#475569">  resume → run → suspend/complete</text>
+
+  <!-- ── STEP ③ ── Left side of circle -->
+  <rect x="478" y="388" width="340" height="224" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="478" y="388" width="340" height="36" rx="16" fill="#16a34a"/>
+  <rect x="478" y="408" width="340" height="16" fill="#16a34a"/>
+  <text x="648" y="412" text-anchor="middle" font-weight="800" font-size="17" fill="#ffffff">③ Hỏi OS về trạng thái I/O</text>
+  <text x="496" y="448" font-size="14" fill="#14532d" font-weight="600">Hỏi hệ điều hành (OS):</text>
+  <text x="496" y="474" font-size="13" fill="#14532d">🌐 Socket mạng nào có dữ liệu mới?</text>
+  <text x="496" y="496" font-size="13" fill="#14532d">⏱ Timer nào đã hết hạn?</text>
+  <text x="496" y="518" font-size="13" fill="#14532d">🧵 Future nào từ Thread Pool</text>
+  <text x="520" y="536" font-size="13" fill="#14532d">đã hoàn thành?</text>
+  <line x1="496" y1="548" x2="800" y2="548" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="496" y="570" font-size="14" fill="#14532d" font-weight="700">⚡ Đánh thức các coroutine tương ứng</text>
+  <text x="496" y="590" font-size="12" fill="#475569">→ chuyển vào Ready Queue</text>
+  <text x="496" y="604" font-family="'Courier New', monospace" font-size="12" fill="#475569">epoll/kqueue/IOCP → select()</text>
+
+  <!-- ═══════════ Cycle Arrows ═══════════ -->
+
+  <!-- ① → ② : Top-right curve -->
+  <path d="M1018,260 Q1100,280 1108,388" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="1078" y="318" font-size="15" fill="#16a34a" font-weight="800" transform="rotate(25,1078,318)">▸</text>
+
+  <!-- ② → ③ : Bottom curve -->
+  <path d="M858,500 Q818,570 818,518" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#arrow-green)"/>
+
+  <!-- ③ → ① : Left-side curve -->
+  <path d="M600,388 Q560,330 618,260" fill="none" stroke="#16a34a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="560" y="336" font-size="15" fill="#16a34a" font-weight="800">▴</text>
+
+  <!-- Repeat annotation -->
+  <rect x="620" y="638" width="396" height="44" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="818" y="666" text-anchor="middle" font-weight="800" font-size="18" fill="#0284c7">↻ Lặp lại từ bước ① — Vô hạn</text>
+
+  <!-- Main Thread badge -->
+  <rect x="538" y="742" width="560" height="50" rx="14" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+  <text x="818" y="774" text-anchor="middle" font-weight="700" font-size="16" fill="#334155">🧵 Tất cả 3 bước chạy tuần tự trên cùng MỘT Main Thread — Không có song song</text>
+
+  <!-- Decorative repeat arrows on the dashed circle -->
+  <text x="818" y="240" text-anchor="middle" font-size="10" fill="#94a3b8">▼</text>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- RIGHT: Timeline / Sequence annotation                   -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <rect x="1200" y="96" width="280" height="436" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1220" y="128" font-weight="700" font-size="17" fill="#0f172a">Luồng thực thi</text>
+
+  <!-- Timeline -->
+  <line x1="1240" y1="148" x2="1240" y2="500" stroke="#cbd5e1" stroke-width="2"/>
+
+  <!-- Step markers -->
+  <circle cx="1240" cy="170" r="12" fill="#16a34a"/>
+  <text x="1240" y="175" text-anchor="middle" font-size="11" fill="white" font-weight="800">1</text>
+  <text x="1262" y="168" font-size="13" fill="#14532d" font-weight="600">Check Ready Queue</text>
+  <text x="1262" y="184" font-size="11" fill="#64748b">~instant</text>
+
+  <circle cx="1240" cy="230" r="12" fill="#16a34a"/>
+  <text x="1240" y="235" text-anchor="middle" font-size="11" fill="white" font-weight="800">2</text>
+  <text x="1262" y="228" font-size="13" fill="#14532d" font-weight="600">Run coroutine</text>
+  <text x="1262" y="244" font-size="11" fill="#64748b">until await/return</text>
+
+  <circle cx="1240" cy="296" r="12" fill="#16a34a"/>
+  <text x="1240" y="301" text-anchor="middle" font-size="11" fill="white" font-weight="800">3</text>
+  <text x="1262" y="294" font-size="13" fill="#14532d" font-weight="600">Poll OS for I/O</text>
+  <text x="1262" y="310" font-size="11" fill="#64748b">epoll/kqueue</text>
+
+  <!-- Repeat arrow -->
+  <path d="M1240,320 L1240,350 Q1240,370 1220,370 L1210,370 Q1190,370 1190,350 L1190,170" fill="none" stroke="#0284c7" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-blue)"/>
+  <text x="1168" y="274" font-size="13" fill="#0284c7" font-weight="700" transform="rotate(-90,1168,274)">repeat</text>
+
+  <!-- Timing note -->
+  <rect x="1210" y="400" width="260" height="120" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="1228" y="424" font-size="13" fill="#9a3412" font-weight="700">Thời gian mỗi vòng:</text>
+  <text x="1228" y="444" font-size="12" fill="#78350f">• Nếu có coroutine sẵn sàng:</text>
+  <text x="1240" y="460" font-size="12" fill="#78350f">  rất nhanh (μs → ms)</text>
+  <text x="1228" y="480" font-size="12" fill="#78350f">• Nếu không có gì:</text>
+  <text x="1240" y="496" font-size="12" fill="#78350f">  block tại OS poll (tiết kiệm CPU)</text>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- BOTTOM LEFT: Main Thread explanation                    -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <rect x="30" y="520" width="380" height="152" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8" filter="url(#shadow)"/>
+  <text x="50" y="548" font-weight="700" font-size="16" fill="#0c4a6e">🧵 Main Thread (Luồng chính)</text>
+  <line x1="50" y1="558" x2="392" y2="558" stroke="#bae6fd" stroke-width="1"/>
+  <text x="50" y="578" font-size="13" fill="#0c4a6e">Event Loop chạy trên Main Thread.</text>
+  <text x="50" y="598" font-size="13" fill="#0c4a6e">Tất cả coroutine thực thi tuần tự,</text>
+  <text x="50" y="618" font-size="13" fill="#0c4a6e">KHÔNG song song — chỉ đồng thời</text>
+  <text x="50" y="638" font-size="13" fill="#0c4a6e">(concurrency ≠ parallelism).</text>
+  <text x="50" y="660" font-family="'Courier New', monospace" font-size="12" fill="#475569">single-threaded cooperative multitasking</text>
+
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <!-- BOTTOM: Legend                                          -->
+  <!-- ═══════════════════════════════════════════════════════ -->
+  <rect x="30" y="840" width="1450" height="50" rx="14" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="52" y="870" font-weight="700" font-size="14" fill="#334155">Legend:</text>
+  <rect x="120" y="852" width="24" height="16" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="150" y="866" font-size="13" fill="#334155">Bước trong Cycle</text>
+  <rect x="296" y="852" width="24" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="326" y="866" font-size="13" fill="#334155">Event Loop / Controller</text>
+  <rect x="496" y="852" width="24" height="16" rx="4" fill="#fff7ed" stroke="#f97316" stroke-width="1.2"/>
+  <text x="526" y="866" font-size="13" fill="#334155">Cảnh báo / Ghi chú</text>
+  <line x1="660" y1="860" x2="700" y2="860" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <text x="710" y="866" font-size="13" fill="#334155">Luồng Cycle</text>
+  <line x1="806" y1="860" x2="846" y2="860" stroke="#64748b" stroke-width="2" stroke-dasharray="7 7"/>
+  <text x="856" y="866" font-size="13" fill="#334155">Vòng lặp / Tham chiếu</text>
+
+  <!-- Bottom-right: asyncio note -->
+  <rect x="1200" y="556" width="280" height="96" rx="14" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="1220" y="582" font-weight="700" font-size="14" fill="#581c87">📦 Thư viện asyncio</text>
+  <text x="1220" y="602" font-size="12" fill="#6b21a8">Built-in Python ≥ 3.4</text>
+  <text x="1220" y="620" font-size="12" fill="#6b21a8">Selector: epoll (Linux),</text>
+  <text x="1220" y="638" font-size="12" fill="#6b21a8">kqueue (macOS), IOCP (Windows)</text>
+
+  <!-- Flow visualization: Larger cycle arrows overlaid -->
+  <!-- ① to ② arrow (right and down) -->
+  <path d="M1018,230 C1070,230 1100,300 1100,388" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrow-green)" opacity="0.7"/>
+
+  <!-- ② to ③ arrow (across bottom) -->
+  <path d="M858,510 C830,560 770,580 730,604" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+  <polygon points="730,604 740,594 726,596" fill="#16a34a" opacity="0.7"/>
+
+  <!-- ③ to ① arrow (up left side) -->
+  <path d="M570,388 C555,340 575,300 618,265" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrow-green)" opacity="0.7"/>
+
+  <!-- Small circling arrow symbol in center -->
+  <text x="790" y="700" font-size="42" fill="#16a34a" opacity="0.3" font-weight="800">↻</text>
+
+  <!-- Connection label: ② to ③ -->
+  <rect x="770" y="556" width="104" height="26" rx="8" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="822" y="574" text-anchor="middle" font-size="12" fill="#16a34a" font-weight="700">next step</text>
+</svg>

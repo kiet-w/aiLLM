@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1200" width="1500" height="1200">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#9333ea"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#94a3b8" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .bg { fill: #f8fafc; }
+    .title { font: 800 32px Arial, sans-serif; fill: #0f172a; }
+    .subtitle { font: 400 15px Arial, sans-serif; fill: #475569; }
+    .txt { font: 700 16px Arial, sans-serif; fill: #1e293b; }
+    .txt-white { font: 700 16px Arial, sans-serif; fill: #ffffff; }
+    .small { font: 400 13px Arial, sans-serif; fill: #475569; }
+    .small-bold { font: 700 13px Arial, sans-serif; fill: #334155; }
+    .mono { font: 400 12.5px "Courier New", monospace; fill: #64748b; }
+    .mono-dark { font: 700 13px "Courier New", monospace; fill: #0f172a; }
+    .label { font: 700 12px Arial, sans-serif; fill: #ffffff; letter-spacing: 1px; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 20; }
+    .box { fill: #ffffff; stroke: #334155; stroke-width: 2; rx: 16; }
+    .controller { fill: #e0f2fe; stroke: #0284c7; stroke-width: 2.5; rx: 16; }
+    .dep { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; rx: 14; }
+    .infra { fill: #f3e8ff; stroke: #9333ea; stroke-width: 2; rx: 14; }
+    .warn { fill: #fff7ed; stroke: #f97316; stroke-width: 1.5; rx: 12; }
+    .deny { fill: #fee2e2; stroke: #dc2626; stroke-width: 1.5; rx: 12; }
+    .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    .arrow-branch { stroke: #16a34a; stroke-width: 2; fill: none; marker-end: url(#arrow-green); }
+    .arrow-infra { stroke: #9333ea; stroke-width: 2; fill: none; marker-end: url(#arrow-purple); }
+    .dash { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+    .badge { rx: 8; }
+    .num { font: 800 22px Arial, sans-serif; fill: #ffffff; }
+    .num-sm { font: 800 16px Arial, sans-serif; fill: #ffffff; }
+  </style>
+
+  <!-- Background -->
+  <rect width="1500" height="1200" class="bg"/>
+
+  <!-- Title Section -->
+  <text x="40" y="42" class="title">Bản đồ toàn bộ điểm await trong project</text>
+  <text x="40" y="66" class="subtitle">Await Points Map — Hierarchical view of all async suspension points, timing, and resource usage</text>
+  <line x1="40" y1="80" x2="1460" y2="80" stroke="#e2e8f0" stroke-width="2"/>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- AWAIT POINT 1: asyncio.to_thread(input)        -->
+  <!-- ═══════════════════════════════════════════════ -->
+
+  <!-- Number Badge -->
+  <rect x="40" y="100" width="36" height="36" rx="10" fill="#0284c7"/>
+  <text x="58" y="125" text-anchor="middle" class="num">1</text>
+
+  <!-- Main Box -->
+  <rect x="90" y="96" width="480" height="44" class="controller" filter="url(#shadow)"/>
+  <text x="110" y="124" class="mono-dark">await asyncio.to_thread(input, ...)</text>
+
+  <!-- Description -->
+  <text x="92" y="160" class="txt">Đợi người dùng gõ bàn phím</text>
+  <text x="92" y="180" class="mono">📍 main_async.py:L25, initialize_client.py:L17</text>
+
+  <!-- Info Card -->
+  <rect x="620" y="96" width="420" height="130" class="warn" filter="url(#shadow)"/>
+  <rect x="620" y="96" width="420" height="28" rx="12" fill="#f97316" opacity="0.9"/>
+  <text x="640" y="116" class="label">CHI TIẾT</text>
+
+  <text x="640" y="145" class="small-bold">Đang đợi:</text>
+  <text x="730" y="145" class="small">Hàm input() chạy trên Side Thread hoàn thành</text>
+  <text x="640" y="165" class="small-bold">Thời gian:</text>
+  <text x="730" y="165" class="small" fill="#dc2626" font-weight="700">Vô hạn (chờ user)</text>
+  <text x="640" y="185" class="small-bold">CPU Main:</text>
+  <text x="730" y="185" class="small">Rảnh 100%</text>
+  <text x="870" y="185" class="small-bold">CPU Side:</text>
+  <text x="960" y="185" class="small">Rảnh 100% (blocked OS stdin)</text>
+  <text x="640" y="207" class="small-bold">RAM:</text>
+  <text x="680" y="207" class="small">Coroutine ~1-2 KB · Side Thread ~8 MB stack</text>
+
+  <!-- Connector line 1 to info -->
+  <line x1="570" y1="118" x2="618" y2="118" class="arrow"/>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- AWAIT POINT 2: initialize_client()             -->
+  <!-- ═══════════════════════════════════════════════ -->
+
+  <!-- Number Badge -->
+  <rect x="40" y="255" width="36" height="36" rx="10" fill="#0284c7"/>
+  <text x="58" y="280" text-anchor="middle" class="num">2</text>
+
+  <!-- Main Box -->
+  <rect x="90" y="251" width="480" height="44" class="controller" filter="url(#shadow)"/>
+  <text x="110" y="279" class="mono-dark">await initialize_client()</text>
+
+  <!-- Description -->
+  <text x="92" y="315" class="txt">Đợi khởi tạo client</text>
+  <text x="92" y="335" class="mono">📍 main_async.py:L13</text>
+
+  <!-- Info Card -->
+  <rect x="620" y="251" width="420" height="100" class="warn" filter="url(#shadow)"/>
+  <rect x="620" y="251" width="420" height="28" rx="12" fill="#f97316" opacity="0.9"/>
+  <text x="640" y="271" class="label">CHI TIẾT</text>
+
+  <text x="640" y="300" class="small-bold">Đang đợi:</text>
+  <text x="730" y="300" class="small">Kiểm tra API Key → khởi tạo hoặc yêu cầu nhập</text>
+  <text x="640" y="320" class="small-bold">Thời gian:</text>
+  <text x="730" y="320" class="small">Có Key → 0ms  ·  Thiếu Key → đợi input() (vô hạn)</text>
+  <text x="640" y="340" class="small-bold">Ghi chú:</text>
+  <text x="730" y="340" class="small">Delegates to await #1 khi thiếu API Key</text>
+
+  <!-- Connector line 2 to info -->
+  <line x1="570" y1="273" x2="618" y2="273" class="arrow"/>
+
+  <!-- Dashed link from 2 down to 1 (delegate) -->
+  <path d="M 330,295 L 330,240" class="dash" marker-end="url(#arrow)"/>
+  <text x="338" y="268" class="small" fill="#94a3b8" font-style="italic">delegates</text>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- AWAIT POINT 3: async for stream_chat           -->
+  <!-- ═══════════════════════════════════════════════ -->
+
+  <!-- Number Badge -->
+  <rect x="40" y="400" width="36" height="36" rx="10" fill="#0284c7"/>
+  <text x="58" y="425" text-anchor="middle" class="num">3</text>
+
+  <!-- Main Box -->
+  <rect x="90" y="396" width="480" height="44" class="controller" filter="url(#shadow)"/>
+  <text x="110" y="424" class="mono-dark">async for chunk in stream_chat(...)</text>
+
+  <!-- Description -->
+  <text x="92" y="460" class="txt">Đợi từng token từ API</text>
+  <text x="92" y="480" class="mono">📍 main_async.py:L39</text>
+  <text x="92" y="500" class="small" fill="#64748b" font-style="italic">async for = vòng lặp gọi await liên tục trên async generator</text>
+
+  <!-- Sub-await Panel -->
+  <rect x="85" y="520" width="1380" height="640" class="panel" filter="url(#shadow)"/>
+  <rect x="85" y="520" width="1380" height="32" rx="20" fill="#e2e8f0"/>
+  <text x="110" y="542" class="small-bold" fill="#334155">SUB-AWAIT POINTS (bên trong stream_chat)</text>
+
+  <!-- ── Sub-Await 3a ── -->
+  <rect x="110" y="575" width="36" height="30" rx="8" fill="#16a34a"/>
+  <text x="128" y="596" text-anchor="middle" class="num-sm">a</text>
+
+  <rect x="160" y="570" width="380" height="40" class="dep" filter="url(#shadow)"/>
+  <text x="180" y="596" class="mono-dark" style="font-size:12.5px">async with httpx.AsyncClient()</text>
+
+  <!-- 3a Info -->
+  <rect x="600" y="565" width="420" height="110" class="infra" filter="url(#shadow)"/>
+  <rect x="600" y="565" width="420" height="26" rx="14" fill="#9333ea" opacity="0.85"/>
+  <text x="620" y="583" class="label">NETWORK · KẾT NỐI</text>
+
+  <text x="620" y="605" class="small-bold">Mở kết nối TCP/TLS</text>
+  <text x="620" y="625" class="small-bold">Thời gian:</text>
+  <text x="710" y="625" class="small">Cloud: 100-500ms  ·  Local: 5-50ms</text>
+  <text x="620" y="645" class="small-bold">Ghi chú:</text>
+  <text x="710" y="645" class="small">DNS lookup → TCP handshake → TLS negotiation</text>
+  <text x="620" y="665" class="small-bold">CPU:</text>
+  <text x="660" y="665" class="small">Rảnh (OS kernel handles socket)</text>
+
+  <line x1="540" y1="590" x2="598" y2="590" class="arrow-branch"/>
+
+  <!-- ── Sub-Await 3b ── -->
+  <rect x="110" y="700" width="36" height="30" rx="8" fill="#16a34a"/>
+  <text x="128" y="721" text-anchor="middle" class="num-sm">b</text>
+
+  <rect x="160" y="695" width="380" height="40" class="dep" filter="url(#shadow)"/>
+  <text x="180" y="721" class="mono-dark" style="font-size:12.5px">async for line in response.aiter_lines()</text>
+
+  <!-- 3b Info -->
+  <rect x="600" y="690" width="420" height="110" class="infra" filter="url(#shadow)"/>
+  <rect x="600" y="690" width="420" height="26" rx="14" fill="#9333ea" opacity="0.85"/>
+  <text x="620" y="708" class="label">NETWORK · STREAMING SSE</text>
+
+  <text x="620" y="730" class="small-bold">Đợi từng dòng SSE từ server</text>
+  <text x="620" y="750" class="small-bold">Thời gian:</text>
+  <text x="710" y="750" class="small">10-100ms/chunk (phụ thuộc model speed)</text>
+  <text x="620" y="770" class="small-bold">Pattern:</text>
+  <text x="710" y="770" class="small">Yield → await next line → yield → ... (loop)</text>
+  <text x="620" y="790" class="small-bold">CPU:</text>
+  <text x="660" y="790" class="small">Rảnh (chờ network I/O từ socket buffer)</text>
+
+  <line x1="540" y1="715" x2="598" y2="715" class="arrow-branch"/>
+
+  <!-- ── Sub-Await 3c ── -->
+  <rect x="110" y="825" width="36" height="30" rx="8" fill="#16a34a"/>
+  <text x="128" y="846" text-anchor="middle" class="num-sm">c</text>
+
+  <rect x="160" y="820" width="380" height="40" class="dep" filter="url(#shadow)"/>
+  <text x="180" y="846" class="mono-dark" style="font-size:12.5px">await asyncio.sleep(0.05)</text>
+
+  <!-- 3c Info -->
+  <rect x="600" y="818" width="420" height="88" class="warn" filter="url(#shadow)"/>
+  <rect x="600" y="818" width="420" height="26" rx="12" fill="#f97316" opacity="0.85"/>
+  <text x="620" y="836" class="label">TIMER · MOCK MODE</text>
+
+  <text x="620" y="858" class="small-bold">Mock Mode delay giả lập streaming</text>
+  <text x="620" y="878" class="small-bold">Thời gian:</text>
+  <text x="710" y="878" class="small">Chính xác 50ms (OS timer)</text>
+  <text x="620" y="898" class="small-bold">CPU:</text>
+  <text x="660" y="898" class="small">Rảnh 100% (event loop schedules callback)</text>
+
+  <line x1="540" y1="840" x2="598" y2="840" class="arrow-branch"/>
+
+  <!-- ── Sub-Await 3d ── -->
+  <rect x="110" y="935" width="36" height="30" rx="8" fill="#16a34a"/>
+  <text x="128" y="956" text-anchor="middle" class="num-sm">d</text>
+
+  <rect x="160" y="930" width="380" height="40" class="dep" filter="url(#shadow)"/>
+  <text x="180" y="956" class="mono-dark" style="font-size:12.5px">await response.aread()</text>
+
+  <!-- 3d Info -->
+  <rect x="600" y="928" width="420" height="88" class="deny" filter="url(#shadow)"/>
+  <rect x="600" y="928" width="420" height="26" rx="12" fill="#dc2626" opacity="0.85"/>
+  <text x="620" y="946" class="label">ERROR PATH · ĐỌC BODY LỖI</text>
+
+  <text x="620" y="968" class="small-bold">Đọc body response khi HTTP error</text>
+  <text x="620" y="988" class="small-bold">Thời gian:</text>
+  <text x="710" y="988" class="small">Vài ms (body đã buffered)</text>
+  <text x="620" y="1008" class="small-bold">Trigger:</text>
+  <text x="710" y="1008" class="small">Chỉ chạy khi response status ≠ 2xx</text>
+
+  <line x1="540" y1="950" x2="598" y2="950" class="arrow-branch"/>
+
+  <!-- Vertical connector from main #3 to sub-panel -->
+  <line x1="330" y1="440" x2="330" y2="518" class="arrow"/>
+
+  <!-- ═══════════════════════════════════════════════ -->
+  <!-- LEGEND                                         -->
+  <!-- ═══════════════════════════════════════════════ -->
+  <rect x="85" y="1115" width="1380" height="55" rx="16" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Legend items -->
+  <rect x="110" y="1130" width="20" height="14" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="136" y="1143" class="small">Main await point</text>
+
+  <rect x="280" y="1130" width="20" height="14" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="306" y="1143" class="small">Sub-await point</text>
+
+  <rect x="440" y="1130" width="20" height="14" rx="4" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="466" y="1143" class="small">Network / Infra</text>
+
+  <rect x="590" y="1130" width="20" height="14" rx="4" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="616" y="1143" class="small">Timing / Details</text>
+
+  <rect x="740" y="1130" width="20" height="14" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="766" y="1143" class="small">Error path</text>
+
+  <line x1="875" y1="1137" x2="925" y2="1137" class="arrow"/>
+  <text x="935" y="1143" class="small">Flow</text>
+
+  <line x1="990" y1="1137" x2="1040" y2="1137" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" fill="none"/>
+  <text x="1050" y="1143" class="small">Delegation</text>
+
+  <text x="1180" y="1143" class="mono" style="font-size:11px">📍 = file location</text>
+
+  <!-- Decorative top-right version tag -->
+  <rect x="1340" y="12" width="120" height="24" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="1400" y="29" text-anchor="middle" class="small" fill="#0284c7" style="font-weight:700">Phase 1 · v1.0</text>
+</svg>

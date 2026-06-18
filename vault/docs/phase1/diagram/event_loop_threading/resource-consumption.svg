@@ -1,0 +1,365 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1680" width="1500" height="1680">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <linearGradient id="cpuGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#16a34a"/>
+    </linearGradient>
+    <linearGradient id="cpuOrange" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#fb923c"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="cpuRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="100%" stop-color="#dc2626"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#94a3b8" flood-opacity="0.18"/>
+    </filter>
+    <filter id="shadowSm" x="-1%" y="-1%" width="102%" height="102%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#94a3b8" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <style>
+    .bg { fill: url(#bgGrad); }
+    .title { font: 800 34px Arial, sans-serif; fill: #0f172a; }
+    .subtitle { font: 400 16px Arial, sans-serif; fill: #475569; }
+    .txt { font: 700 18px Arial, sans-serif; fill: #1e293b; }
+    .txt-w { font: 700 18px Arial, sans-serif; fill: #ffffff; }
+    .small { font: 400 14px Arial, sans-serif; fill: #475569; }
+    .small-w { font: 400 14px Arial, sans-serif; fill: #ffffff; }
+    .mono { font: 400 13px "Courier New", monospace; fill: #334155; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; rx: 20; }
+    .box { fill: #ffffff; stroke: #334155; rx: 16; }
+    .controller { fill: #e0f2fe; stroke: #0284c7; }
+    .dep { fill: #dcfce7; stroke: #16a34a; }
+    .infra { fill: #f3e8ff; stroke: #9333ea; }
+    .warn { fill: #fff7ed; stroke: #f97316; }
+    .deny { fill: #fee2e2; stroke: #dc2626; }
+    .hdr-bg { fill: #0f172a; }
+    .hdr-txt { font: 700 14px Arial, sans-serif; fill: #ffffff; }
+    .cell-txt { font: 400 13px Arial, sans-serif; fill: #334155; }
+    .cell-bold { font: 700 13px Arial, sans-serif; fill: #1e293b; }
+    .section { font: 700 20px Arial, sans-serif; fill: #0f172a; }
+    .gauge-track { fill: #e2e8f0; rx: 4; }
+    .gauge-fill-green { fill: url(#cpuGreen); rx: 4; }
+    .gauge-fill-orange { fill: url(#cpuOrange); rx: 4; }
+    .gauge-fill-red { fill: url(#cpuRed); rx: 4; }
+    .gauge-label { font: 700 12px Arial, sans-serif; fill: #1e293b; }
+    .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    .dash { stroke: #64748b; stroke-width: 2; stroke-dasharray: 7 7; fill: none; }
+    .icon-cpu { fill: #0284c7; }
+    .icon-ram { fill: #16a34a; }
+    .legend-txt { font: 400 13px Arial, sans-serif; fill: #475569; }
+  </style>
+
+  <!-- Background -->
+  <rect class="bg" width="1500" height="1680" rx="0"/>
+
+  <!-- ===== TITLE SECTION ===== -->
+  <text class="title" x="40" y="50">📊 Tài nguyên hệ thống: CPU, RAM, Thread theo trạng thái</text>
+  <text class="subtitle" x="40" y="76">Phân tích chi tiết mức tiêu thụ tài nguyên tại mỗi giai đoạn hoạt động của ứng dụng</text>
+  <line x1="40" y1="90" x2="1460" y2="90" stroke="#cbd5e1" stroke-width="1.5"/>
+
+  <!-- ===== RESOURCE TABLE PANEL ===== -->
+  <rect class="panel" x="30" y="105" width="1440" height="530" rx="20" ry="20" filter="url(#shadow)" stroke-width="1.5"/>
+  <text class="section" x="55" y="140">Bảng tiêu thụ tài nguyên theo trạng thái ứng dụng</text>
+
+  <!-- Table Header Row -->
+  <rect class="hdr-bg" x="50" y="155" width="1400" height="42" rx="10" ry="10"/>
+  <text class="hdr-txt" x="70" y="181">Trạng thái ứng dụng</text>
+  <text class="hdr-txt" x="320" y="181">CPU Main Thread</text>
+  <text class="hdr-txt" x="540" y="181">CPU Side Thread</text>
+  <text class="hdr-txt" x="740" y="181">RAM Python</text>
+  <text class="hdr-txt" x="1010" y="181">RAM OS</text>
+  <text class="hdr-txt" x="1310" y="181">CPU Gauge</text>
+
+  <!-- Vertical separators in header -->
+  <line x1="305" y1="160" x2="305" y2="192" stroke="#475569" stroke-width="1" opacity="0.4"/>
+  <line x1="525" y1="160" x2="525" y2="192" stroke="#475569" stroke-width="1" opacity="0.4"/>
+  <line x1="725" y1="160" x2="725" y2="192" stroke="#475569" stroke-width="1" opacity="0.4"/>
+  <line x1="995" y1="160" x2="995" y2="192" stroke="#475569" stroke-width="1" opacity="0.4"/>
+  <line x1="1295" y1="160" x2="1295" y2="192" stroke="#475569" stroke-width="1" opacity="0.4"/>
+
+  <!-- ── Row 1: Đợi input bàn phím ── -->
+  <rect class="dep" x="50" y="202" width="1400" height="72" rx="8" ry="8" stroke-width="1.2"/>
+  <text class="cell-bold" x="70" y="230">🖥️ Đợi input bàn phím</text>
+  <text class="cell-txt" x="70" y="254" fill="#16a34a">(idle / sleeping)</text>
+  <text class="cell-bold" x="320" y="235">0%</text>
+  <text class="cell-txt" x="320" y="255">(ngủ)</text>
+  <text class="cell-bold" x="540" y="235">0%</text>
+  <text class="cell-txt" x="540" y="255">(blocked bởi OS)</text>
+  <text class="cell-txt" x="740" y="235">~5 KB</text>
+  <text class="cell-txt" x="740" y="255">(coroutine stack)</text>
+  <text class="cell-txt" x="1010" y="235">~8 MB (thread stack)</text>
+  <text class="cell-txt" x="1010" y="255">+ ~128 KB (stdin buffer)</text>
+  <!-- CPU Gauge: 0% -->
+  <rect class="gauge-track" x="1310" y="228" width="120" height="14" rx="4"/>
+  <text class="gauge-label" x="1356" y="240" text-anchor="middle" fill="#16a34a">0%</text>
+
+  <!-- ── Row 2: Gửi HTTP request ── -->
+  <rect class="dep" x="50" y="280" width="1400" height="72" rx="8" ry="8" stroke-width="1.2"/>
+  <text class="cell-bold" x="70" y="308">🌐 Gửi HTTP request</text>
+  <text class="cell-txt" x="70" y="332" fill="#16a34a">(sending / quick)</text>
+  <text class="cell-bold" x="320" y="313">&lt;1%</text>
+  <text class="cell-txt" x="320" y="333">(rất nhanh)</text>
+  <text class="cell-bold" x="540" y="313">N/A</text>
+  <text class="cell-txt" x="740" y="313">~50 KB</text>
+  <text class="cell-txt" x="740" y="333">(httpx client)</text>
+  <text class="cell-txt" x="1010" y="313">~128 KB</text>
+  <text class="cell-txt" x="1010" y="333">(socket buffer)</text>
+  <!-- CPU Gauge: <1% -->
+  <rect class="gauge-track" x="1310" y="306" width="120" height="14" rx="4"/>
+  <rect class="gauge-fill-green" x="1310" y="306" width="2" height="14" rx="4"/>
+  <text class="gauge-label" x="1356" y="318" text-anchor="middle" fill="#16a34a">&lt;1%</text>
+
+  <!-- ── Row 3: Đợi token chunk ── -->
+  <rect class="dep" x="50" y="358" width="1400" height="72" rx="8" ry="8" stroke-width="1.2"/>
+  <text class="cell-bold" x="70" y="386">⏳ Đợi token chunk</text>
+  <text class="cell-txt" x="70" y="410" fill="#16a34a">(awaiting / sleeping)</text>
+  <text class="cell-bold" x="320" y="391">0%</text>
+  <text class="cell-txt" x="320" y="411">(ngủ)</text>
+  <text class="cell-bold" x="540" y="391">N/A</text>
+  <text class="cell-txt" x="740" y="391">~5 KB</text>
+  <text class="cell-txt" x="740" y="411">(coroutine stack)</text>
+  <text class="cell-txt" x="1010" y="391">~128 KB</text>
+  <text class="cell-txt" x="1010" y="411">(socket buffer)</text>
+  <!-- CPU Gauge: 0% -->
+  <rect class="gauge-track" x="1310" y="384" width="120" height="14" rx="4"/>
+  <text class="gauge-label" x="1356" y="396" text-anchor="middle" fill="#16a34a">0%</text>
+
+  <!-- ── Row 4: Xử lý token chunk ── -->
+  <rect class="warn" x="50" y="436" width="1400" height="72" rx="8" ry="8" stroke-width="1.2"/>
+  <text class="cell-bold" x="70" y="464">⚙️ Xử lý token chunk</text>
+  <text class="cell-txt" x="70" y="488" fill="#c2410c">(processing / moderate)</text>
+  <text class="cell-bold" x="320" y="469">~5%</text>
+  <text class="cell-txt" x="320" y="489">(rất nhanh)</text>
+  <text class="cell-bold" x="540" y="469">N/A</text>
+  <text class="cell-txt" x="740" y="469">~10 KB</text>
+  <text class="cell-txt" x="740" y="489">(JSON parse + string concat)</text>
+  <text class="cell-txt" x="1010" y="469">Không đáng kể</text>
+  <!-- CPU Gauge: ~5% -->
+  <rect class="gauge-track" x="1310" y="462" width="120" height="14" rx="4"/>
+  <rect class="gauge-fill-orange" x="1310" y="462" width="6" height="14" rx="4"/>
+  <text class="gauge-label" x="1356" y="474" text-anchor="middle" fill="#c2410c">~5%</text>
+
+  <!-- ── Row 5: In token ra console ── -->
+  <rect class="dep" x="50" y="514" width="1400" height="72" rx="8" ry="8" stroke-width="1.2"/>
+  <text class="cell-bold" x="70" y="542">🖨️ In token ra console</text>
+  <text class="cell-txt" x="70" y="566" fill="#16a34a">(output / low)</text>
+  <text class="cell-bold" x="320" y="547">&lt;1%</text>
+  <text class="cell-bold" x="540" y="547">N/A</text>
+  <text class="cell-txt" x="740" y="547">Không đáng kể</text>
+  <text class="cell-txt" x="1010" y="547">~4 KB</text>
+  <text class="cell-txt" x="1010" y="567">(stdout buffer)</text>
+  <!-- CPU Gauge: <1% -->
+  <rect class="gauge-track" x="1310" y="540" width="120" height="14" rx="4"/>
+  <rect class="gauge-fill-green" x="1310" y="540" width="2" height="14" rx="4"/>
+  <text class="gauge-label" x="1356" y="552" text-anchor="middle" fill="#16a34a">&lt;1%</text>
+
+  <!-- ── Row 6: Lưu history JSON ── -->
+  <rect class="warn" x="50" y="592" width="1400" height="36" rx="8" ry="8" stroke-width="1.2"/>
+  <text class="cell-bold" x="70" y="616">💾 Lưu history JSON</text>
+  <text class="cell-bold" x="320" y="616">~2%</text>
+  <text class="cell-txt" x="380" y="616">(rất nhanh)</text>
+  <text class="cell-bold" x="540" y="616">N/A</text>
+  <text class="cell-txt" x="740" y="616">Tùy kích thước history</text>
+  <text class="cell-txt" x="1010" y="616">~4 KB (file buffer)</text>
+  <!-- CPU Gauge: ~2% -->
+  <rect class="gauge-track" x="1310" y="608" width="120" height="14" rx="4"/>
+  <rect class="gauge-fill-orange" x="1310" y="608" width="3" height="14" rx="4"/>
+  <text class="gauge-label" x="1356" y="620" text-anchor="middle" fill="#c2410c">~2%</text>
+
+
+  <!-- ===== COMPARISON PANEL: Busy-Waiting vs Event-Driven ===== -->
+  <rect class="panel" x="30" y="660" width="1440" height="510" rx="20" ry="20" filter="url(#shadow)" stroke-width="1.5"/>
+  <text class="section" x="55" y="695">So sánh: Busy-Waiting vs Event-Driven (epoll / kqueue)</text>
+  <text class="subtitle" x="55" y="717">Tại sao tiêu tốn CPU gần bằng 0? — Cơ chế event notification của OS</text>
+
+  <!-- LEFT: BAD - Busy Waiting -->
+  <rect class="deny" x="55" y="735" width="660" height="420" rx="16" ry="16" stroke-width="2" filter="url(#shadowSm)"/>
+  <rect x="55" y="735" width="660" height="46" rx="16" ry="16" fill="#dc2626"/>
+  <rect x="55" y="760" width="660" height="21" fill="#dc2626"/>
+  <text class="txt-w" x="85" y="765">❌ Busy-Waiting (Vòng lặp kiểm tra liên tục)</text>
+
+  <!-- CPU bar: 100% red -->
+  <text class="cell-bold" x="85" y="808">CPU Usage:</text>
+  <rect class="gauge-track" x="195" y="795" width="490" height="20" rx="6"/>
+  <rect class="gauge-fill-red" x="195" y="795" width="490" height="20" rx="6"/>
+  <text class="txt-w" x="440" y="810" text-anchor="middle">100% CPU 🔥</text>
+
+  <!-- Pseudocode -->
+  <rect x="75" y="828" width="620" height="160" rx="10" ry="10" fill="#1e293b"/>
+  <text class="small-w" x="95" y="853" font-family="Courier New, monospace" font-size="13">
+    <tspan x="95" dy="0" fill="#f87171">// ❌ CÁCH SAI: Busy-waiting loop</tspan>
+    <tspan x="95" dy="22" fill="#fbbf24">while</tspan><tspan fill="#e2e8f0"> (</tspan><tspan fill="#22d3ee">true</tspan><tspan fill="#e2e8f0">) {</tspan>
+    <tspan x="115" dy="22" fill="#e2e8f0">data = </tspan><tspan fill="#a78bfa">socket</tspan><tspan fill="#e2e8f0">.read();</tspan><tspan fill="#94a3b8">  // non-blocking</tspan>
+    <tspan x="115" dy="22" fill="#fbbf24">if</tspan><tspan fill="#e2e8f0"> (data != </tspan><tspan fill="#22d3ee">null</tspan><tspan fill="#e2e8f0">) </tspan><tspan fill="#fbbf24">break</tspan><tspan fill="#e2e8f0">;</tspan>
+    <tspan x="115" dy="22" fill="#f87171">// Lặp liên tục, đốt CPU!</tspan>
+    <tspan x="95" dy="22" fill="#e2e8f0">}</tspan>
+  </text>
+
+  <!-- Problem description -->
+  <text class="cell-bold" x="85" y="1016" fill="#dc2626">⚠️ Vấn đề:</text>
+  <text class="cell-txt" x="85" y="1036">• Thread chạy liên tục, kiểm tra dữ liệu mỗi micro-giây</text>
+  <text class="cell-txt" x="85" y="1056">• CPU core bị chiếm 100%, không giải phóng cho task khác</text>
+  <text class="cell-txt" x="85" y="1076">• Lãng phí điện năng, tăng nhiệt độ máy</text>
+  <text class="cell-txt" x="85" y="1096">• Không scale được khi có nhiều kết nối đồng thời</text>
+
+  <!-- Loop diagram -->
+  <rect x="460" y="1018" width="230" height="120" rx="12" ry="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text class="cell-bold" x="490" y="1043" fill="#dc2626">♻️ Vòng lặp vô hạn</text>
+  <text class="cell-txt" x="490" y="1066">Check → No data</text>
+  <text class="cell-txt" x="490" y="1086">Check → No data</text>
+  <text class="cell-txt" x="490" y="1106">Check → No data ...</text>
+  <path d="M650,1120 C670,1140 690,1040 670,1030" class="arrow" stroke="#dc2626" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- RIGHT: GOOD - Event-Driven -->
+  <rect class="dep" x="740" y="735" width="710" height="420" rx="16" ry="16" stroke-width="2" filter="url(#shadowSm)"/>
+  <rect x="740" y="735" width="710" height="46" rx="16" ry="16" fill="#16a34a"/>
+  <rect x="740" y="760" width="710" height="21" fill="#16a34a"/>
+  <text class="txt-w" x="770" y="765">✅ Event-Driven (epoll / kqueue)</text>
+
+  <!-- CPU bar: 0% green -->
+  <text class="cell-bold" x="770" y="808">CPU Usage:</text>
+  <rect class="gauge-track" x="880" y="795" width="540" height="20" rx="6"/>
+  <rect class="gauge-fill-green" x="880" y="795" width="3" height="20" rx="6"/>
+  <text class="gauge-label" x="1150" y="810" text-anchor="middle" fill="#16a34a">~0% CPU 💤</text>
+
+  <!-- Pseudocode -->
+  <rect x="760" y="828" width="670" height="160" rx="10" ry="10" fill="#1e293b"/>
+  <text class="small-w" x="780" y="853" font-family="Courier New, monospace" font-size="13">
+    <tspan x="780" dy="0" fill="#22c55e">// ✅ CÁCH ĐÚNG: Event-driven (epoll)</tspan>
+    <tspan x="780" dy="22" fill="#a78bfa">epoll</tspan><tspan fill="#e2e8f0">.register(socket, </tspan><tspan fill="#22d3ee">EPOLLIN</tspan><tspan fill="#e2e8f0">);</tspan>
+    <tspan x="780" dy="22" fill="#94a3b8">// Thread ngủ tại đây, CPU = 0%</tspan>
+    <tspan x="780" dy="22" fill="#e2e8f0">events = </tspan><tspan fill="#a78bfa">epoll</tspan><tspan fill="#e2e8f0">.wait();</tspan><tspan fill="#94a3b8">  // OS đánh thức</tspan>
+    <tspan x="780" dy="22" fill="#fbbf24">for</tspan><tspan fill="#e2e8f0"> (event </tspan><tspan fill="#fbbf24">in</tspan><tspan fill="#e2e8f0"> events) {</tspan>
+    <tspan x="800" dy="22" fill="#e2e8f0">handle(event);</tspan><tspan fill="#94a3b8">  // Chỉ chạy khi có dữ liệu</tspan>
+    <tspan x="780" dy="22" fill="#e2e8f0">}</tspan>
+  </text>
+
+  <!-- Benefit description -->
+  <text class="cell-bold" x="770" y="1016" fill="#16a34a">✅ Ưu điểm:</text>
+  <text class="cell-txt" x="770" y="1036">• Thread thực sự ngủ ở mức OS — tiêu tốn 0% CPU</text>
+  <text class="cell-txt" x="770" y="1056">• OS kernel đánh thức thread khi có sự kiện (data ready)</text>
+  <text class="cell-txt" x="770" y="1076">• Tiết kiệm điện năng, máy chạy mát</text>
+  <text class="cell-txt" x="770" y="1096">• Scale tốt: 1 thread xử lý hàng ngàn kết nối (C10K)</text>
+
+  <!-- Sleep diagram -->
+  <rect x="1150" y="1018" width="280" height="120" rx="12" ry="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="cell-bold" x="1180" y="1043" fill="#16a34a">💤 Thread sleeping</text>
+  <text class="cell-txt" x="1180" y="1066">epoll.wait() → ZZZ...</text>
+  <text class="cell-txt" x="1180" y="1086">OS: "Socket có data!"</text>
+  <text class="cell-txt" x="1180" y="1106">→ Thread thức dậy ⚡</text>
+
+
+  <!-- ===== EVENT NOTIFICATION MECHANISM ===== -->
+  <rect class="panel" x="30" y="1195" width="1440" height="310" rx="20" ry="20" filter="url(#shadow)" stroke-width="1.5"/>
+  <text class="section" x="55" y="1230">Cơ chế Event Notification — Tại sao CPU gần bằng 0?</text>
+
+  <!-- Flow diagram -->
+  <!-- Event Loop Box -->
+  <rect class="controller" x="70" y="1255" width="250" height="90" rx="16" ry="16" stroke-width="2" filter="url(#shadowSm)"/>
+  <text class="txt" x="115" y="1285">🔄 Event Loop</text>
+  <text class="small" x="105" y="1310">"Đánh thức tôi khi</text>
+  <text class="small" x="105" y="1328">socket có dữ liệu!"</text>
+
+  <!-- Arrow to OS Kernel -->
+  <line x1="320" y1="1300" x2="420" y2="1300" class="arrow"/>
+  <text class="mono" x="340" y="1290" fill="#0284c7">register(fd)</text>
+
+  <!-- OS Kernel Box -->
+  <rect class="infra" x="420" y="1255" width="250" height="90" rx="16" ry="16" stroke-width="2" filter="url(#shadowSm)"/>
+  <text class="txt" x="475" y="1285">🐧 OS Kernel</text>
+  <text class="small" x="460" y="1310">epoll (Linux)</text>
+  <text class="small" x="460" y="1328">kqueue (macOS)</text>
+
+  <!-- Arrow to sleeping -->
+  <line x1="545" y1="1345" x2="545" y2="1395" class="arrow"/>
+  <text class="mono" x="555" y="1380" fill="#9333ea">sleep()</text>
+
+  <!-- Sleeping State -->
+  <rect class="dep" x="420" y="1395" width="250" height="55" rx="16" ry="16" stroke-width="2" filter="url(#shadowSm)"/>
+  <text class="txt" x="465" y="1420">💤 Main Thread ngủ</text>
+  <text class="small" x="465" y="1440">CPU = 0%, tiết kiệm</text>
+
+  <!-- Network event arrives -->
+  <rect class="warn" x="750" y="1255" width="250" height="90" rx="16" ry="16" stroke-width="2" filter="url(#shadowSm)"/>
+  <text class="txt" x="790" y="1285">📡 Network / IO</text>
+  <text class="small" x="790" y="1310">Data arrives on socket</text>
+  <text class="small" x="790" y="1328">Timer expires</text>
+
+  <!-- Arrow from Network to Kernel -->
+  <line x1="750" y1="1300" x2="670" y2="1300" class="arrow"/>
+  <text class="mono" x="685" y="1290" fill="#f97316">IRQ</text>
+
+  <!-- Arrow from Kernel to wake up -->
+  <path d="M670,1422 L750,1422" class="arrow" stroke="#16a34a"/>
+  <text class="mono" x="685" y="1415" fill="#16a34a">wake!</text>
+
+  <!-- Awake + Process -->
+  <rect class="controller" x="750" y="1395" width="250" height="55" rx="16" ry="16" stroke-width="2" filter="url(#shadowSm)"/>
+  <text class="txt" x="785" y="1420">⚡ Thread thức dậy</text>
+  <text class="small" x="785" y="1440">Xử lý event callback</text>
+
+  <!-- Arrow back to sleep -->
+  <path d="M875,1450 Q875,1475 700,1475 Q525,1475 525,1450" class="dash"/>
+  <path d="M525,1458 L525,1450" class="arrow" stroke="#64748b"/>
+  <text class="mono" x="680" y="1470" fill="#64748b">done → sleep again</text>
+
+  <!-- Summary boxes on the right -->
+  <rect x="1070" y="1255" width="380" height="200" rx="14" ry="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" filter="url(#shadowSm)"/>
+  <text class="txt" x="1100" y="1285" fill="#0284c7">📋 Tóm tắt cơ chế</text>
+  <line x1="1090" y1="1295" x2="1430" y2="1295" stroke="#bae6fd" stroke-width="1"/>
+
+  <text class="cell-txt" x="1100" y="1320">1. Event Loop đăng ký FD với OS kernel</text>
+  <text class="cell-txt" x="1100" y="1345">2. Thread gọi epoll_wait() → ngủ thật sự</text>
+  <text class="cell-txt" x="1100" y="1370">3. CPU hoàn toàn rảnh (0% usage)</text>
+  <text class="cell-txt" x="1100" y="1395">4. Khi data đến → OS gửi interrupt (IRQ)</text>
+  <text class="cell-txt" x="1100" y="1420">5. Kernel đánh thức thread</text>
+  <text class="cell-txt" x="1100" y="1445">6. Thread xử lý xong → quay lại ngủ</text>
+
+  <!-- ===== LEGEND ===== -->
+  <rect class="panel" x="30" y="1530" width="1440" height="130" rx="20" ry="20" filter="url(#shadow)" stroke-width="1.5"/>
+  <text class="section" x="55" y="1565">Chú thích</text>
+
+  <!-- Legend items -->
+  <rect class="dep" x="55" y="1580" width="30" height="18" rx="5"/>
+  <text class="legend-txt" x="95" y="1594">Trạng thái tiêu tốn thấp (0% - &lt;1% CPU)</text>
+
+  <rect class="warn" x="370" y="1580" width="30" height="18" rx="5"/>
+  <text class="legend-txt" x="410" y="1594">Trạng thái tiêu tốn vừa (~2% - ~5% CPU)</text>
+
+  <rect class="deny" x="700" y="1580" width="30" height="18" rx="5"/>
+  <text class="legend-txt" x="740" y="1594">Busy-waiting (100% CPU — TRÁNH!)</text>
+
+  <rect class="controller" x="55" y="1610" width="30" height="18" rx="5"/>
+  <text class="legend-txt" x="95" y="1624">Event Loop / Entry Points</text>
+
+  <rect class="infra" x="370" y="1610" width="30" height="18" rx="5"/>
+  <text class="legend-txt" x="410" y="1624">OS Kernel / Infrastructure</text>
+
+  <rect x="700" y="1610" width="30" height="18" rx="5" fill="#1e293b"/>
+  <text class="legend-txt" x="740" y="1624">Code block (pseudocode)</text>
+
+  <!-- Gauge legend -->
+  <rect class="gauge-track" x="1000" y="1580" width="60" height="14" rx="4"/>
+  <rect class="gauge-fill-green" x="1000" y="1580" width="15" height="14" rx="4"/>
+  <text class="legend-txt" x="1070" y="1592">CPU Gauge — Green: thấp</text>
+
+  <rect class="gauge-track" x="1000" y="1610" width="60" height="14" rx="4"/>
+  <rect class="gauge-fill-orange" x="1000" y="1610" width="15" height="14" rx="4"/>
+  <text class="legend-txt" x="1070" y="1622">Orange: vừa</text>
+
+  <rect class="gauge-track" x="1220" y="1610" width="60" height="14" rx="4"/>
+  <rect class="gauge-fill-red" x="1220" y="1610" width="60" height="14" rx="4"/>
+  <text class="legend-txt" x="1290" y="1622">Red: cao (tránh!)</text>
+
+</svg>

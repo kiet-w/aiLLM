@@ -1,0 +1,263 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1100" width="1500" height="1100">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-loop" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#9333ea"/>
+    </marker>
+    <filter id="shadow" x="-3%" y="-3%" width="106%" height="106%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#94a3b8" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .bg        { fill: url(#bgGrad); }
+    .title     { font: 800 34px Arial, sans-serif; fill: #0f172a; }
+    .subtitle  { font: 400 16px Arial, sans-serif; fill: #475569; }
+    .txt       { font: 700 18px Arial, sans-serif; fill: #1e293b; }
+    .small     { font: 400 14px Arial, sans-serif; fill: #475569; }
+    .mono      { font: 700 13px "Courier New", monospace; fill: #334155; }
+    .panel     { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 20; }
+    .box       { fill: #ffffff; stroke: #334155; stroke-width: 2; rx: 16; }
+    .controller{ fill: #e0f2fe; stroke: #0284c7; stroke-width: 2.2; rx: 16; }
+    .dep       { fill: #dcfce7; stroke: #16a34a; stroke-width: 2.2; rx: 16; }
+    .infra     { fill: #f3e8ff; stroke: #9333ea; stroke-width: 2.2; rx: 16; }
+    .warn      { fill: #fff7ed; stroke: #f97316; stroke-width: 2; rx: 16; }
+    .deny      { fill: #fee2e2; stroke: #dc2626; stroke-width: 2; rx: 16; }
+    .arrow     { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    .dash      { stroke: #64748b; stroke-width: 2; stroke-dasharray: 7 7; fill: none; }
+    .zone-os   { fill: #faf5ff; stroke: #c084fc; stroke-width: 1.8; stroke-dasharray: 8 4; rx: 18; }
+    .zone-el   { fill: #eff6ff; stroke: #60a5fa; stroke-width: 1.8; stroke-dasharray: 8 4; rx: 18; }
+    .zone-app  { fill: #f0fdf4; stroke: #4ade80; stroke-width: 1.8; stroke-dasharray: 8 4; rx: 18; }
+    .zone-label{ font: 800 15px Arial, sans-serif; letter-spacing: 1.5px; }
+    .step-num  { font: 800 22px Arial, sans-serif; fill: #ffffff; }
+    .loop-arrow{ stroke: #9333ea; stroke-width: 2.5; fill: none; marker-end: url(#arrow-loop); stroke-dasharray: 8 5; }
+    .info-key  { font: 700 14px Arial, sans-serif; fill: #334155; }
+    .info-val  { font: 400 14px Arial, sans-serif; fill: #475569; }
+    .legend-dot{ stroke-width: 2; }
+  </style>
+
+  <!-- Background -->
+  <rect class="bg" width="1500" height="1100" rx="0"/>
+
+  <!-- Title -->
+  <text class="title" x="40" y="48">Cơ chế nhận chunk SSE (Server-Sent Events)</text>
+  <text class="subtitle" x="40" y="74">Chi tiết 9 bước — Từ OS Socket đến Console Output</text>
+
+  <!-- ============================================================ -->
+  <!--  ZONE: OS LAYER  (Steps 1-2)                                 -->
+  <!-- ============================================================ -->
+  <rect class="zone-os" x="30" y="95" width="1060" height="210"/>
+  <text class="zone-label" x="52" y="120" fill="#7c3aed">⬢ OS LAYER</text>
+
+  <!-- Step 1 -->
+  <rect class="infra" x="80" y="140" width="440" height="60" filter="url(#shadow)"/>
+  <circle cx="100" cy="170" r="16" fill="#9333ea"/>
+  <text class="step-num" x="100" y="176" text-anchor="middle">1</text>
+  <text class="txt" x="125" y="165" fill="#1e293b">OS phát hiện socket có byte mới</text>
+  <text class="small" x="125" y="184">Kernel TCP stack nhận data từ NIC</text>
+
+  <!-- Arrow 1→2 -->
+  <line class="arrow" x1="520" y1="170" x2="575" y2="170"/>
+
+  <!-- Step 2 -->
+  <rect class="infra" x="580" y="140" width="480" height="60" filter="url(#shadow)"/>
+  <circle cx="600" cy="170" r="16" fill="#9333ea"/>
+  <text class="step-num" x="600" y="176" text-anchor="middle">2</text>
+  <text class="txt" x="625" y="165" fill="#1e293b">OS gửi tín hiệu cho Event Loop</text>
+  <text class="small" x="625" y="184">epoll_wait() trả về → fd sẵn sàng đọc</text>
+
+  <!-- ============================================================ -->
+  <!--  ZONE: EVENT LOOP LAYER  (Step 3)                            -->
+  <!-- ============================================================ -->
+  <rect class="zone-el" x="30" y="320" width="1060" height="120"/>
+  <text class="zone-label" x="52" y="345" fill="#2563eb">⬡ EVENT LOOP LAYER</text>
+
+  <!-- Arrow 2→3 -->
+  <path class="arrow" d="M820,200 L820,240 Q820,260 800,260 L460,260 Q440,260 440,280 L440,325"/>
+
+  <!-- Step 3 -->
+  <rect class="controller" x="200" y="355" width="680" height="60" filter="url(#shadow)"/>
+  <circle cx="222" cy="385" r="16" fill="#0284c7"/>
+  <text class="step-num" x="222" y="391" text-anchor="middle">3</text>
+  <text class="txt" x="248" y="380" fill="#1e293b">Event Loop đánh thức coroutine bị treo</text>
+  <text class="small" x="248" y="399">asyncio selector callback → resume tại aiter_lines()</text>
+
+  <!-- ============================================================ -->
+  <!--  ZONE: APPLICATION LAYER  (Steps 4-9)                        -->
+  <!-- ============================================================ -->
+  <rect class="zone-app" x="30" y="455" width="1060" height="595"/>
+  <text class="zone-label" x="52" y="480" fill="#15803d">⬡ APPLICATION LAYER</text>
+
+  <!-- Arrow 3→4 -->
+  <line class="arrow" x1="540" y1="415" x2="540" y2="498"/>
+
+  <!-- Step 4 -->
+  <rect class="dep" x="200" y="500" width="680" height="60" filter="url(#shadow)"/>
+  <circle cx="222" cy="530" r="16" fill="#16a34a"/>
+  <text class="step-num" x="222" y="536" text-anchor="middle">4</text>
+  <text class="txt" x="248" y="524" fill="#1e293b">httpx đọc byte từ buffer</text>
+  <text class="small" x="248" y="543">Tìm ký tự xuống dòng (\n) để tách dòng SSE</text>
+
+  <!-- Arrow 4→5 -->
+  <line class="arrow" x1="540" y1="560" x2="540" y2="578"/>
+
+  <!-- Step 5 -->
+  <rect class="dep" x="200" y="580" width="680" height="55" filter="url(#shadow)"/>
+  <circle cx="222" cy="608" r="16" fill="#16a34a"/>
+  <text class="step-num" x="222" y="614" text-anchor="middle">5</text>
+  <text class="txt" x="248" y="603" fill="#1e293b">Trả về một dòng string cho coroutine</text>
+  <text class="small" x="248" y="621">httpx._decoders → line: str</text>
+
+  <!-- Arrow 5→6 -->
+  <line class="arrow" x1="540" y1="635" x2="540" y2="653"/>
+
+  <!-- Step 6 -->
+  <rect class="dep" x="200" y="655" width="680" height="60" filter="url(#shadow)"/>
+  <circle cx="222" cy="685" r="16" fill="#16a34a"/>
+  <text class="step-num" x="222" y="691" text-anchor="middle">6</text>
+  <text class="txt" x="248" y="679" fill="#1e293b">Parse JSON, extract text, yield chunk</text>
+  <text class="small" x="248" y="698">json.loads(line) → chunk = data["text"] → yield</text>
+
+  <!-- Arrow 6→7 -->
+  <line class="arrow" x1="540" y1="715" x2="540" y2="733"/>
+
+  <!-- Step 7 -->
+  <rect class="dep" x="200" y="735" width="680" height="60" filter="url(#shadow)"/>
+  <circle cx="222" cy="765" r="16" fill="#16a34a"/>
+  <text class="step-num" x="222" y="771" text-anchor="middle">7</text>
+  <text class="txt" x="248" y="759" fill="#1e293b">Yield trả chunk về async for</text>
+  <text class="small" x="248" y="778">main_async.py nhận chunk từ async generator</text>
+
+  <!-- Arrow 7→8 -->
+  <line class="arrow" x1="540" y1="795" x2="540" y2="813"/>
+
+  <!-- Step 8 -->
+  <rect class="dep" x="200" y="815" width="680" height="55" filter="url(#shadow)"/>
+  <circle cx="222" cy="843" r="16" fill="#16a34a"/>
+  <text class="step-num" x="222" y="849" text-anchor="middle">8</text>
+  <text class="txt" x="248" y="837" fill="#1e293b">print(chunk, end="", flush=True)</text>
+  <text class="small" x="248" y="855">In chunk ra terminal ngay lập tức</text>
+
+  <!-- Arrow 8→9 -->
+  <line class="arrow" x1="540" y1="870" x2="540" y2="893"/>
+
+  <!-- Step 9 -->
+  <rect class="dep" x="200" y="895" width="680" height="60" filter="url(#shadow)"/>
+  <circle cx="222" cy="925" r="16" fill="#16a34a"/>
+  <text class="step-num" x="222" y="931" text-anchor="middle">9</text>
+  <text class="txt" x="248" y="919" fill="#1e293b">Coroutine quay lại đợi dòng tiếp theo</text>
+  <text class="small" x="248" y="938">await aiter_lines().__anext__() → suspend</text>
+
+  <!-- ============================================================ -->
+  <!--  LOOP ARROW: Step 9 → Step 1                                 -->
+  <!-- ============================================================ -->
+  <path class="loop-arrow"
+        d="M200,925 L130,925 Q105,925 105,900 L105,170 Q105,145 130,145 L75,145"/>
+  <!-- Correct: arrow should go TO step 1, let's redo path to end near step 1 left side -->
+  <!-- Actually the path above ends at x=75 which is left of step1. Let's point into step 1 -->
+
+  <!-- Label on loop arrow -->
+  <text class="small" x="60" y="550" fill="#7c3aed" transform="rotate(-90, 60, 550)"
+        text-anchor="middle" style="font-weight:700; font-size:13px; letter-spacing:1px;">
+    ⟲ LOOP — Lặp lại cho mỗi chunk SSE
+  </text>
+
+  <!-- ============================================================ -->
+  <!--  SIDE PANEL — Timing &amp; Resource Info                     -->
+  <!-- ============================================================ -->
+  <rect class="panel" x="1110" y="95" width="370" height="555" filter="url(#shadow)"/>
+  <text class="txt" x="1140" y="128" fill="#0f172a" style="font-size:19px;">📊 Thông tin Timing &amp; Resources</text>
+
+  <!-- Location -->
+  <line x1="1130" y1="140" x2="1450" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+  <text class="info-key" x="1140" y="165">📍 Vị trí code:</text>
+  <text class="mono" x="1155" y="185" style="font-size:12px;">gemini_cloud/stream_chat_async.py:L40</text>
+  <text class="mono" x="1155" y="203" style="font-size:12px;">local_llm/stream_chat_async.py:L37</text>
+
+  <!-- Waiting for -->
+  <line x1="1130" y1="218" x2="1450" y2="218" stroke="#e2e8f0" stroke-width="1"/>
+  <text class="info-key" x="1140" y="240">⏳ Đang đợi:</text>
+  <text class="info-val" x="1155" y="258">Dữ liệu byte mới từ socket mạng</text>
+  <text class="info-val" x="1155" y="276">(SSE stream)</text>
+
+  <!-- First chunk -->
+  <line x1="1130" y1="292" x2="1450" y2="292" stroke="#e2e8f0" stroke-width="1"/>
+  <rect class="warn" x="1130" y="302" width="340" height="55" rx="12"/>
+  <text class="info-key" x="1150" y="324">🚀 Chunk đầu tiên:</text>
+  <text x="1150" y="345" style="font:700 16px Arial; fill:#c2410c;">500ms — 5s</text>
+  <text class="small" x="1275" y="345">(server xử lý prompt)</text>
+
+  <!-- Next chunks -->
+  <rect class="dep" x="1130" y="368" width="340" height="50" rx="12" style="stroke-width:1.8;"/>
+  <text class="info-key" x="1150" y="390">⚡ Chunk tiếp theo:</text>
+  <text x="1150" y="408" style="font:700 16px Arial; fill:#15803d;">10 — 100ms</text>
+  <text class="small" x="1275" y="408">mỗi chunk</text>
+
+  <!-- CPU -->
+  <line x1="1130" y1="432" x2="1450" y2="432" stroke="#e2e8f0" stroke-width="1"/>
+  <text class="info-key" x="1140" y="455">🧠 CPU Main Thread:</text>
+  <text class="info-val" x="1155" y="475">Rảnh 100% khi đợi</text>
+  <text class="info-val" x="1155" y="495">Bận &lt;1ms khi nhận chunk</text>
+
+  <!-- CPU usage bar -->
+  <rect x="1155" y="505" width="300" height="12" rx="6" fill="#e2e8f0"/>
+  <rect x="1155" y="505" width="6" height="12" rx="6" fill="#16a34a"/>
+  <text class="small" x="1165" y="530" style="font-size:11px; fill:#64748b;">▮ CPU usage khi nhận 1 chunk (~0.1%)</text>
+
+  <!-- RAM -->
+  <line x1="1130" y1="544" x2="1450" y2="544" stroke="#e2e8f0" stroke-width="1"/>
+  <text class="info-key" x="1140" y="566">💾 RAM:</text>
+  <text class="info-val" x="1155" y="586">TCP Receive Buffer: ~64-128 KB</text>
+  <text class="info-val" x="1155" y="606">Biến response_text: tăng dần</text>
+
+  <!-- RAM bar illustration -->
+  <rect x="1155" y="618" width="300" height="14" rx="7" fill="#e2e8f0"/>
+  <rect x="1155" y="618" width="90" height="14" rx="7" fill="#0284c7" opacity="0.7"/>
+  <text class="small" x="1250" y="630" style="font-size:11px; fill:#ffffff; font-weight:700;">64-128 KB</text>
+
+  <!-- ============================================================ -->
+  <!--  LEGEND                                                       -->
+  <!-- ============================================================ -->
+  <rect class="panel" x="1110" y="665" width="370" height="135" filter="url(#shadow)"/>
+  <text class="txt" x="1140" y="695" style="font-size:16px;">Chú thích</text>
+
+  <!-- OS -->
+  <rect x="1140" y="708" width="24" height="16" rx="4" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+  <text class="small" x="1172" y="722">OS Layer (Kernel/Socket)</text>
+
+  <!-- Event Loop -->
+  <rect x="1140" y="733" width="24" height="16" rx="4" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text class="small" x="1172" y="747">Event Loop Layer (asyncio)</text>
+
+  <!-- Application -->
+  <rect x="1140" y="758" width="24" height="16" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text class="small" x="1172" y="772">Application Layer (Python)</text>
+
+  <!-- Loop -->
+  <line x1="1140" y1="790" x2="1164" y2="790" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text class="small" x="1172" y="795">Vòng lặp (loop back)</text>
+
+  <!-- ============================================================ -->
+  <!--  DATA FLOW ANNOTATION — Small labels on arrows               -->
+  <!-- ============================================================ -->
+  <!-- Between zones -->
+  <rect x="832" y="243" width="100" height="22" rx="8" fill="#f3e8ff" stroke="#c084fc" stroke-width="1"/>
+  <text class="small" x="882" y="258" text-anchor="middle" style="font-size:11px; fill:#7c3aed; font-weight:700;">fd ready</text>
+
+  <rect x="550" y="438" width="130" height="22" rx="8" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+  <text class="small" x="615" y="453" text-anchor="middle" style="font-size:11px; fill:#2563eb; font-weight:700;">resume coroutine</text>
+
+  <!-- ============================================================ -->
+  <!--  BOTTOM NOTE BAR                                              -->
+  <!-- ============================================================ -->
+  <rect x="30" y="1058" width="1450" height="32" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text class="small" x="50" y="1079" style="font-size:13px;">
+    💡 Mỗi chunk SSE đi qua 9 bước này trong &lt;1ms (trừ bước ① đợi network). Toàn bộ pipeline là non-blocking, single-threaded nhờ asyncio event loop.
+  </text>
+</svg>

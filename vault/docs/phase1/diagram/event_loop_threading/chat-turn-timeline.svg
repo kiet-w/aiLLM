@@ -1,0 +1,389 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1800" width="1500" height="1800">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#9333ea"/>
+    </marker>
+    <linearGradient id="idle-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
+    </linearGradient>
+    <pattern id="diag-hatch" patternUnits="userSpaceOnUse" width="8" height="8">
+      <path d="M-2,2 l4,-4 M0,8 l8,-8 M6,10 l4,-4" stroke="#94a3b8" stroke-width="1" opacity="0.4"/>
+    </pattern>
+  </defs>
+
+  <style>
+    .bg { fill: #f8fafc; }
+    .title { font: 800 34px Arial, sans-serif; fill: #0f172a; }
+    .subtitle { font: 400 16px Arial, sans-serif; fill: #475569; }
+    .txt { font: 700 18px Arial, sans-serif; fill: #0f172a; }
+    .small { font: 400 14px Arial, sans-serif; fill: #475569; }
+    .mono { font: 600 13px "Courier New", monospace; fill: #334155; }
+    .mono-sm { font: 400 12px "Courier New", monospace; fill: #64748b; }
+    .ts { font: 700 13px "Courier New", monospace; fill: #0f172a; }
+    .ts-label { font: 400 12px Arial, sans-serif; fill: #64748b; }
+    .lane-title { font: 700 16px Arial, sans-serif; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+    .box { fill: #ffffff; stroke: #334155; stroke-width: 1.5; }
+    .controller { fill: #e0f2fe; stroke: #0284c7; stroke-width: 2; }
+    .dep { fill: #dcfce7; stroke: #16a34a; stroke-width: 2; }
+    .infra { fill: #f3e8ff; stroke: #9333ea; stroke-width: 2; }
+    .warn { fill: #fff7ed; stroke: #f97316; stroke-width: 2; }
+    .deny { fill: #fee2e2; stroke: #dc2626; stroke-width: 2; }
+    .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    .dash { stroke: #94a3b8; stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+    .dash-v { stroke: #cbd5e1; stroke-width: 1.5; stroke-dasharray: 5 5; fill: none; }
+    .idle-bar { fill: url(#idle-grad); stroke: #cbd5e1; stroke-width: 1; opacity: 0.7; }
+    .active-main { fill: #e0f2fe; stroke: #0284c7; stroke-width: 1.5; }
+    .active-side { fill: #f3e8ff; stroke: #9333ea; stroke-width: 1.5; }
+    .active-net { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.5; }
+    .blocked { fill: url(#diag-hatch); stroke: #94a3b8; stroke-width: 1; }
+    .connector { stroke: #334155; stroke-width: 1.5; fill: none; }
+    .connector-blue { stroke: #0284c7; stroke-width: 1.5; fill: none; marker-end: url(#arrow-blue); }
+    .connector-purple { stroke: #9333ea; stroke-width: 1.5; fill: none; marker-end: url(#arrow-purple); }
+    .connector-green { stroke: #16a34a; stroke-width: 1.5; fill: none; marker-end: url(#arrow-green); }
+  </style>
+
+  <!-- Background -->
+  <rect width="1500" height="1800" class="bg" rx="0"/>
+
+  <!-- Title -->
+  <text x="50" y="48" class="title">Luồng thực thi hoàn chỉnh của một lượt chat — Timeline</text>
+  <text x="50" y="72" class="subtitle">Gantt-chart style: thời gian chạy dọc từ trên xuống • 3 swim lanes • thanh màu = đang hoạt động, gạch chéo = chờ/idle</text>
+
+  <!-- ════════════════ COLUMN HEADERS ════════════════ -->
+  <!-- Timestamp column: x=30..150 -->
+  <!-- Main Thread lane: x=170..530 -->
+  <!-- Side Thread lane: x=560..870 -->
+  <!-- OS/Network lane:  x=900..1250 -->
+  <!-- Annotations:      x=1270..1480 -->
+
+  <rect x="170" y="90" width="360" height="42" rx="10" class="controller"/>
+  <text x="350" y="117" text-anchor="middle" class="lane-title" fill="#0284c7">🧵 MAIN THREAD</text>
+
+  <rect x="560" y="90" width="310" height="42" rx="10" class="infra"/>
+  <text x="715" y="117" text-anchor="middle" class="lane-title" fill="#9333ea">🔀 SIDE THREAD</text>
+
+  <rect x="900" y="90" width="350" height="42" rx="10" class="dep"/>
+  <text x="1075" y="117" text-anchor="middle" class="lane-title" fill="#16a34a">🌐 OS / NETWORK</text>
+
+  <!-- Vertical lane separators (full height) -->
+  <line x1="155" y1="140" x2="155" y2="1580" class="dash-v"/>
+  <line x1="545" y1="140" x2="545" y2="1580" class="dash-v"/>
+  <line x1="885" y1="140" x2="885" y2="1580" class="dash-v"/>
+  <line x1="1265" y1="140" x2="1265" y2="1580" class="dash-v"/>
+
+  <!-- Center lines for each lane (swim lane spine) -->
+  <line x1="350" y1="140" x2="350" y2="1580" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 6"/>
+  <line x1="715" y1="140" x2="715" y2="1580" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 6"/>
+  <line x1="1075" y1="140" x2="1075" y2="1580" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3 6"/>
+
+  <!-- ════════════════ t=0.000s ════════════════ -->
+  <line x1="30" y1="160" x2="1260" y2="160" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="40" y="155" class="ts">t=0.000s</text>
+
+  <!-- Main: to_thread(input) -->
+  <rect x="200" y="148" width="280" height="36" rx="8" class="active-main"/>
+  <text x="340" y="172" text-anchor="middle" class="mono" fill="#0284c7">to_thread(input)</text>
+
+  <!-- Arrow Main→Side -->
+  <path d="M480,166 L560,166" class="connector-purple" marker-end="url(#arrow-purple)"/>
+
+  <!-- Side: input() starts -->
+  <rect x="570" y="148" width="280" height="36" rx="8" class="active-side"/>
+  <text x="710" y="172" text-anchor="middle" class="mono" fill="#9333ea">input() bắt đầu</text>
+
+  <!-- Annotation -->
+  <text x="1275" y="160" class="small">Hiển thị prompt</text>
+  <text x="1275" y="176" class="mono-sm">"👤 Bạn: "</text>
+
+  <!-- ════════════════ t=0.001s → t=3.499s  IDLE ZONE ════════════════ -->
+  <!-- Main: Coroutine TREO -->
+  <rect x="300" y="194" width="100" height="200" rx="6" class="blocked" opacity="0.5"/>
+  <text x="350" y="300" text-anchor="middle" class="small" transform="rotate(-90,350,300)">Coroutine TREO — Event Loop IDLE — CPU 0%</text>
+
+  <!-- Side: Thread BLOCKED -->
+  <rect x="665" y="194" width="100" height="200" rx="6" class="blocked" opacity="0.5"/>
+  <text x="715" y="300" text-anchor="middle" class="small" transform="rotate(-90,715,300)">Thread BLOCKED chờ stdin — CPU 0%</text>
+
+  <!-- Time skip indicator -->
+  <rect x="55" y="260" width="80" height="28" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="95" y="279" text-anchor="middle" class="ts-label">~3.5s chờ</text>
+  <!-- Wavy line to indicate time compression -->
+  <path d="M40,248 Q50,238 60,248 Q70,258 80,248 Q90,238 100,248" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+  <path d="M40,340 Q50,330 60,340 Q70,350 80,340 Q90,330 100,340" stroke="#94a3b8" stroke-width="1.5" fill="none"/>
+
+  <!-- ════════════════ t=3.500s ════════════════ -->
+  <line x1="30" y1="410" x2="1260" y2="410" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="40" y="405" class="ts">t=3.500s</text>
+
+  <!-- Side: input returns -->
+  <rect x="570" y="398" width="280" height="36" rx="8" class="active-side"/>
+  <text x="710" y="421" text-anchor="middle" class="mono" fill="#9333ea">input() → "Hello"</text>
+
+  <!-- Arrow Side→Main -->
+  <path d="M570,416 L480,416" class="connector-blue" marker-end="url(#arrow-blue)"/>
+
+  <!-- Main: Coroutine wakes up -->
+  <rect x="200" y="398" width="280" height="36" rx="8" class="active-main"/>
+  <text x="340" y="421" text-anchor="middle" class="mono" fill="#0284c7">Coroutine THỨC DẬY</text>
+
+  <!-- Annotations -->
+  <text x="1275" y="408" class="small">User gõ "Hello" + Enter</text>
+  <text x="1275" y="426" class="mono-sm">user_msg = "Hello"</text>
+
+  <text x="870" y="428" class="small" text-anchor="end">Thread rảnh rỗi ↓</text>
+
+  <!-- ════════════════ t=3.501s ════════════════ -->
+  <line x1="30" y1="455" x2="1260" y2="455" stroke="#e2e8f0" stroke-width="0.5"/>
+  <text x="40" y="450" class="ts">t=3.501s</text>
+
+  <rect x="200" y="443" width="280" height="32" rx="8" class="active-main"/>
+  <text x="340" y="464" text-anchor="middle" class="mono-sm" fill="#0284c7">Kiểm tra exit/quit → Không</text>
+  <text x="1275" y="464" class="small">In thông báo đang xử lý</text>
+
+  <!-- ════════════════ t=3.502s ════════════════ -->
+  <line x1="30" y1="495" x2="1260" y2="495" stroke="#e2e8f0" stroke-width="0.5"/>
+  <text x="40" y="490" class="ts">t=3.502s</text>
+
+  <rect x="200" y="483" width="280" height="32" rx="8" class="active-main"/>
+  <text x="340" y="504" text-anchor="middle" class="mono-sm" fill="#0284c7">stream_chat() bắt đầu</text>
+  <text x="1275" y="504" class="small">history.add_user_message()</text>
+
+  <!-- ════════════════ t=3.503s ════════════════ -->
+  <line x1="30" y1="535" x2="1260" y2="535" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="40" y="530" class="ts">t=3.503s</text>
+
+  <rect x="200" y="523" width="280" height="36" rx="8" class="active-main"/>
+  <text x="340" y="546" text-anchor="middle" class="mono" fill="#0284c7">httpx client.stream()</text>
+
+  <!-- Arrow Main→Network -->
+  <path d="M480,541 L900,541" class="connector-green" marker-end="url(#arrow-green)"/>
+
+  <text x="1275" y="536" class="small">Coroutine TREO</text>
+  <text x="1275" y="552" class="small">Event Loop chờ socket</text>
+
+  <!-- ════════════════ t=3.510s → t=3.580s  NETWORK HANDSHAKE ════════════════ -->
+  <!-- Main idle during network -->
+  <rect x="300" y="565" width="100" height="160" rx="6" class="blocked" opacity="0.4"/>
+
+  <!-- Network activity block -->
+  <rect x="920" y="565" width="310" height="160" rx="12" class="dep" stroke-width="1.5"/>
+
+  <text x="40" y="578" class="ts">t=3.510s</text>
+  <rect x="940" y="570" width="270" height="24" rx="4" fill="#bbf7d0"/>
+  <text x="1075" y="587" text-anchor="middle" class="mono-sm" fill="#16a34a">DNS lookup → IP resolved</text>
+
+  <text x="40" y="608" class="ts">t=3.520s</text>
+  <rect x="940" y="600" width="270" height="24" rx="4" fill="#bbf7d0"/>
+  <text x="1075" y="617" text-anchor="middle" class="mono-sm" fill="#16a34a">TCP SYN → ← SYN-ACK → ACK</text>
+
+  <text x="40" y="640" class="ts">t=3.530s</text>
+  <rect x="940" y="630" width="270" height="40" rx="4" fill="#bbf7d0"/>
+  <text x="1075" y="647" text-anchor="middle" class="mono-sm" fill="#16a34a">TLS handshake ↔</text>
+  <text x="1075" y="663" text-anchor="middle" class="mono-sm" fill="#16a34a">(2 round-trips)</text>
+
+  <text x="40" y="688" class="ts">t=3.580s</text>
+  <rect x="940" y="676" width="270" height="40" rx="4" fill="#bbf7d0"/>
+  <text x="1075" y="693" text-anchor="middle" class="mono-sm" fill="#16a34a">HTTP POST →</text>
+  <text x="1075" y="709" text-anchor="middle" class="mono-sm" fill="#16a34a">(gửi payload JSON)</text>
+
+  <!-- Network wait label -->
+  <text x="1275" y="650" class="small" fill="#16a34a">~77ms network</text>
+  <text x="1275" y="666" class="small" fill="#16a34a">handshake</text>
+
+  <!-- ════════════════ t=4.100s ════════════════ -->
+  <line x1="30" y1="750" x2="1260" y2="750" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="40" y="745" class="ts">t=4.100s</text>
+
+  <!-- Network: HTTP 200 OK -->
+  <rect x="920" y="738" width="310" height="36" rx="8" class="active-net"/>
+  <text x="1075" y="761" text-anchor="middle" class="mono" fill="#16a34a">← HTTP 200 OK</text>
+
+  <!-- Arrow Network→Main -->
+  <path d="M920,756 L480,756" class="connector-blue" marker-end="url(#arrow-blue)"/>
+
+  <!-- Main: Wakes up -->
+  <rect x="200" y="738" width="280" height="36" rx="8" class="active-main"/>
+  <text x="340" y="761" text-anchor="middle" class="mono" fill="#0284c7">THỨC DẬY, status=200</text>
+
+  <text x="1275" y="748" class="small">Headers nhận xong</text>
+  <text x="1275" y="764" class="small">Bắt đầu aiter_lines()</text>
+
+  <!-- Main: suspend again for first chunk -->
+  <rect x="300" y="782" width="100" height="30" rx="6" class="blocked" opacity="0.4"/>
+  <text x="500" y="800" class="mono-sm">Coroutine TREO chờ chunk đầu</text>
+
+  <!-- ════════════════ STREAMING ZONE ════════════════ -->
+  <!-- Big bracket / region indicator -->
+  <rect x="165" y="825" width="1100" height="300" rx="16" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" opacity="0.3"/>
+  <text x="185" y="845" class="txt" fill="#16a34a">⚡ STREAMING RESPONSE</text>
+
+  <!-- ════════════════ t=4.500s ════════════════ -->
+  <line x1="30" y1="862" x2="1260" y2="862" stroke="#e2e8f0" stroke-width="0.5"/>
+  <text x="40" y="857" class="ts">t=4.500s</text>
+
+  <rect x="920" y="850" width="310" height="32" rx="8" class="active-net"/>
+  <text x="1075" y="871" text-anchor="middle" class="mono-sm" fill="#16a34a">← data: {"text":"Xin"}</text>
+
+  <path d="M920,866 L480,866" class="connector-blue" marker-end="url(#arrow-blue)"/>
+
+  <rect x="200" y="850" width="280" height="32" rx="8" class="active-main"/>
+  <text x="340" y="871" text-anchor="middle" class="mono-sm" fill="#0284c7">parse → yield → print("Xin")</text>
+
+  <text x="1275" y="870" class="small">CPU: &lt;1ms xử lý rồi 0%</text>
+
+  <!-- tiny idle -->
+  <rect x="330" y="886" width="40" height="14" rx="3" class="blocked" opacity="0.3"/>
+
+  <!-- ════════════════ t=4.550s ════════════════ -->
+  <line x1="30" y1="912" x2="1260" y2="912" stroke="#e2e8f0" stroke-width="0.5"/>
+  <text x="40" y="907" class="ts">t=4.550s</text>
+
+  <rect x="920" y="900" width="310" height="32" rx="8" class="active-net"/>
+  <text x="1075" y="921" text-anchor="middle" class="mono-sm" fill="#16a34a">← data: {"text":" chào"}</text>
+
+  <path d="M920,916 L480,916" class="connector-blue" marker-end="url(#arrow-blue)"/>
+
+  <rect x="200" y="900" width="280" height="32" rx="8" class="active-main"/>
+  <text x="340" y="921" text-anchor="middle" class="mono-sm" fill="#0284c7">chunk → print(" chào")</text>
+
+  <!-- tiny idle -->
+  <rect x="330" y="936" width="40" height="14" rx="3" class="blocked" opacity="0.3"/>
+
+  <!-- ════════════════ t=4.600s ════════════════ -->
+  <line x1="30" y1="962" x2="1260" y2="962" stroke="#e2e8f0" stroke-width="0.5"/>
+  <text x="40" y="957" class="ts">t=4.600s</text>
+
+  <rect x="920" y="950" width="310" height="32" rx="8" class="active-net"/>
+  <text x="1075" y="971" text-anchor="middle" class="mono-sm" fill="#16a34a">← data: {"text":"!"}</text>
+
+  <path d="M920,966 L480,966" class="connector-blue" marker-end="url(#arrow-blue)"/>
+
+  <rect x="200" y="950" width="280" height="32" rx="8" class="active-main"/>
+  <text x="340" y="971" text-anchor="middle" class="mono-sm" fill="#0284c7">chunk → print("!")</text>
+
+  <!-- tiny idle -->
+  <rect x="330" y="986" width="40" height="14" rx="3" class="blocked" opacity="0.3"/>
+
+  <!-- ════════════════ t=4.650s ════════════════ -->
+  <line x1="30" y1="1012" x2="1260" y2="1012" stroke="#e2e8f0" stroke-width="0.5"/>
+  <text x="40" y="1007" class="ts">t=4.650s</text>
+
+  <rect x="920" y="1000" width="310" height="32" rx="8" class="active-net"/>
+  <text x="1075" y="1021" text-anchor="middle" class="mono-sm" fill="#16a34a">← data: {usageMetadata}</text>
+
+  <path d="M920,1016 L480,1016" class="connector-blue" marker-end="url(#arrow-blue)"/>
+
+  <rect x="200" y="1000" width="280" height="32" rx="8" class="active-main"/>
+  <text x="340" y="1021" text-anchor="middle" class="mono-sm" fill="#0284c7">Lưu last_usage_metadata</text>
+
+  <!-- ════════════════ t=4.700s ════════════════ -->
+  <line x1="30" y1="1055" x2="1260" y2="1055" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="40" y="1050" class="ts">t=4.700s</text>
+
+  <rect x="920" y="1043" width="310" height="36" rx="8" class="active-net"/>
+  <text x="1075" y="1066" text-anchor="middle" class="mono" fill="#16a34a">← data: [DONE]</text>
+
+  <path d="M920,1061 L480,1061" class="connector-blue" marker-end="url(#arrow-blue)"/>
+
+  <rect x="200" y="1043" width="280" height="36" rx="8" class="active-main"/>
+  <text x="340" y="1066" text-anchor="middle" class="mono" fill="#0284c7">Stream kết thúc</text>
+
+  <text x="1275" y="1058" class="small">history.add_model_message()</text>
+
+  <!-- ════════════════ t=4.701s ════════════════ -->
+  <line x1="30" y1="1105" x2="1260" y2="1105" stroke="#e2e8f0" stroke-width="0.5"/>
+  <text x="40" y="1100" class="ts">t=4.701s</text>
+
+  <rect x="200" y="1093" width="330" height="40" rx="8" class="active-main"/>
+  <text x="365" y="1110" text-anchor="middle" class="mono-sm" fill="#0284c7">print_turn_stats() — ĐỒNG BỘ</text>
+  <text x="365" y="1126" text-anchor="middle" class="mono-sm" fill="#0284c7">count_tokens → calculate_cost → In bảng</text>
+
+  <text x="1275" y="1118" class="small">CPU active — đồng bộ</text>
+
+  <!-- ════════════════ t=4.705s ════════════════ -->
+  <line x1="30" y1="1155" x2="1260" y2="1155" stroke="#e2e8f0" stroke-width="0.5"/>
+  <text x="40" y="1150" class="ts">t=4.705s</text>
+
+  <rect x="200" y="1143" width="330" height="40" rx="8" class="active-main"/>
+  <text x="365" y="1160" text-anchor="middle" class="mono-sm" fill="#0284c7">history.save_to_file() — ĐỒNG BỘ</text>
+  <text x="365" y="1176" text-anchor="middle" class="mono-sm" fill="#0284c7">Mở file → json.dump → đóng file</text>
+
+  <text x="1275" y="1168" class="small">I/O đồng bộ, chặn event loop</text>
+
+  <!-- ════════════════ t=4.710s ════════════════ -->
+  <line x1="30" y1="1210" x2="1260" y2="1210" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="40" y="1205" class="ts">t=4.710s</text>
+
+  <rect x="200" y="1198" width="280" height="36" rx="8" class="active-main"/>
+  <text x="340" y="1221" text-anchor="middle" class="mono" fill="#0284c7">Quay lại while True</text>
+
+  <!-- Arrow Main→Side (next turn) -->
+  <path d="M480,1216 L560,1216" class="connector-purple" marker-end="url(#arrow-purple)"/>
+
+  <rect x="570" y="1198" width="280" height="36" rx="8" class="active-side"/>
+  <text x="710" y="1221" text-anchor="middle" class="mono" fill="#9333ea">to_thread(input)</text>
+
+  <text x="1275" y="1218" class="small">Lượt chat tiếp theo bắt đầu</text>
+
+  <!-- Downward continuation arrows -->
+  <line x1="350" y1="1240" x2="350" y2="1265" stroke="#0284c7" stroke-width="2" stroke-dasharray="4 4"/>
+  <line x1="715" y1="1240" x2="715" y2="1265" stroke="#9333ea" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="350" y="1280" text-anchor="middle" class="small">…tiếp tục…</text>
+  <text x="715" y="1280" text-anchor="middle" class="small">…chờ stdin…</text>
+
+  <!-- ════════════════ KEY OBSERVATION BOX ════════════════ -->
+  <rect x="50" y="1320" width="1400" height="180" rx="20" class="warn"/>
+
+  <!-- Orange header bar -->
+  <rect x="50" y="1320" width="1400" height="44" rx="20" fill="#f97316" opacity="0.12"/>
+  <rect x="50" y="1344" width="1400" height="20" fill="#fff7ed"/>
+  <text x="80" y="1350" class="txt" fill="#f97316">⚠️  KEY OBSERVATION — Hiệu quả CPU</text>
+
+  <text x="80" y="1385" class="small" fill="#0f172a">Từ <tspan font-weight="700" fill="#0284c7">t=3.503s</tspan> đến <tspan font-weight="700" fill="#0284c7">t=4.700s</tspan> (~1.2 giây):</text>
+
+  <text x="100" y="1412" class="mono" fill="#334155">Main Thread thực sự "làm việc" (chiếm CPU):    ~5-10ms tổng cộng</text>
+  <text x="100" y="1438" class="mono" fill="#334155">Phần còn lại (~1190ms):                        CPU hoàn toàn rảnh (0%)</text>
+
+  <text x="80" y="1472" class="small" fill="#475569">→ Đây chính là sức mạnh của async I/O: Main Thread giải phóng CPU cho OS scheduler trong khi chờ network,</text>
+  <text x="100" y="1490" class="small" fill="#475569">cho phép xử lý hàng nghìn kết nối trên một thread duy nhất.</text>
+
+  <!-- CPU efficiency visual bar -->
+  <rect x="940" y="1375" width="460" height="18" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="940" y="1375" width="4" height="18" rx="2" fill="#0284c7"/>
+  <text x="952" y="1389" class="mono-sm" fill="#0284c7">~0.4%</text>
+  <text x="1170" y="1389" text-anchor="middle" class="mono-sm" fill="#94a3b8">CPU IDLE ~99.6%</text>
+  <text x="940" y="1410" class="ts-label">CPU utilization trong 1.2s network I/O</text>
+
+  <!-- ════════════════ LEGEND ════════════════ -->
+  <rect x="50" y="1530" width="1400" height="60" rx="16" class="panel"/>
+  <text x="80" y="1558" class="txt" fill="#0f172a">Legend:</text>
+
+  <rect x="190" y="1545" width="28" height="18" rx="4" class="active-main"/>
+  <text x="225" y="1559" class="small">Main Thread active</text>
+
+  <rect x="400" y="1545" width="28" height="18" rx="4" class="active-side"/>
+  <text x="435" y="1559" class="small">Side Thread active</text>
+
+  <rect x="610" y="1545" width="28" height="18" rx="4" class="active-net"/>
+  <text x="645" y="1559" class="small">OS/Network active</text>
+
+  <rect x="830" y="1545" width="28" height="18" rx="4" class="blocked" opacity="0.5"/>
+  <text x="865" y="1559" class="small">Blocked / Idle (CPU 0%)</text>
+
+  <rect x="1070" y="1545" width="28" height="18" rx="4" class="warn"/>
+  <text x="1105" y="1559" class="small">Key observation</text>
+
+  <line x1="1260" y1="1554" x2="1310" y2="1554" class="connector-blue" marker-end="url(#arrow-blue)"/>
+  <text x="1318" y="1559" class="small">Data flow</text>
+</svg>

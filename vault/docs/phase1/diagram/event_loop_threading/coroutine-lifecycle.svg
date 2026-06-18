@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f97316"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#dc2626"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#94a3b8" flood-opacity="0.18"/>
+    </filter>
+    <filter id="shadow-sm" x="-2%" y="-4%" width="104%" height="116%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#94a3b8" flood-opacity="0.13"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1500" height="900" rx="0" fill="#f8fafc"/>
+
+  <!-- Title Section -->
+  <text x="50" y="48" font-size="32" font-weight="800" fill="#0f172a">Coroutine — Vòng đời và cơ chế hoạt động</text>
+  <text x="50" y="74" font-size="15" font-weight="400" fill="#475569">Lifecycle states &amp; transitions of an async coroutine managed by the Event Loop</text>
+
+  <!-- ========== STATE MACHINE PANEL ========== -->
+  <rect x="30" y="95" width="1440" height="310" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="127" font-size="16" font-weight="700" fill="#334155">State Machine</text>
+
+  <!-- ==== STATE: CREATED ==== -->
+  <rect x="80" y="175" width="200" height="90" rx="16" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2" filter="url(#shadow-sm)"/>
+  <text x="180" y="213" text-anchor="middle" font-size="19" font-weight="800" fill="#15803d">CREATED</text>
+  <text x="180" y="237" text-anchor="middle" font-size="12" font-weight="400" fill="#166534">Coroutine được tạo</text>
+  <text x="180" y="253" text-anchor="middle" font-size="12" font-weight="400" fill="#166534">nhưng chưa chạy</text>
+
+  <!-- Arrow: CREATED → RUNNING -->
+  <line x1="280" y1="220" x2="428" y2="220" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <rect x="300" y="148" width="210" height="42" rx="8" fill="#e0f2fe" stroke="#bae6fd" stroke-width="1"/>
+  <text x="405" y="165" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">Event Loop lấy từ hàng đợi</text>
+  <text x="405" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">để chạy</text>
+
+  <!-- ==== STATE: RUNNING ==== -->
+  <rect x="430" y="175" width="200" height="90" rx="16" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" filter="url(#shadow-sm)"/>
+  <circle cx="450" cy="195" r="5" fill="#0284c7">
+    <animate attributeName="opacity" values="1;0.3;1" dur="1.5s" repeatCount="indefinite"/>
+  </circle>
+  <text x="530" y="213" text-anchor="middle" font-size="19" font-weight="800" fill="#0369a1">RUNNING</text>
+  <text x="530" y="237" text-anchor="middle" font-size="12" font-weight="400" fill="#075985">Đang thực thi trên</text>
+  <text x="530" y="253" text-anchor="middle" font-size="12" font-weight="400" fill="#075985">Main Thread</text>
+
+  <!-- Arrow: RUNNING → SUSPENDED -->
+  <line x1="630" y1="220" x2="778" y2="220" stroke="#f97316" stroke-width="2.5" marker-end="url(#arrow-orange)"/>
+  <rect x="645" y="148" width="220" height="42" rx="8" fill="#fff7ed" stroke="#fed7aa" stroke-width="1"/>
+  <text x="755" y="165" text-anchor="middle" font-size="11" font-weight="600" fill="#c2410c">Gặp lệnh await</text>
+  <text x="755" y="180" text-anchor="middle" font-size="11" font-weight="600" fill="#c2410c">→ nhường CPU</text>
+
+  <!-- ==== STATE: SUSPENDED ==== -->
+  <rect x="780" y="175" width="200" height="90" rx="16" fill="#fff7ed" stroke="#f97316" stroke-width="2.2" filter="url(#shadow-sm)"/>
+  <text x="880" y="213" text-anchor="middle" font-size="19" font-weight="800" fill="#c2410c">SUSPENDED</text>
+  <text x="880" y="237" text-anchor="middle" font-size="12" font-weight="400" fill="#9a3412">Đang đợi I/O</text>
+  <text x="880" y="253" text-anchor="middle" font-size="12" font-weight="400" fill="#9a3412">tại lệnh await</text>
+
+  <!-- Arrow: SUSPENDED → RUNNING (curved, goes below) -->
+  <path d="M880,265 C880,330 530,330 530,265" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <rect x="620" y="310" width="230" height="42" rx="8" fill="#dcfce7" stroke="#bbf7d0" stroke-width="1"/>
+  <text x="735" y="327" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">Sự kiện I/O xảy ra</text>
+  <text x="735" y="342" text-anchor="middle" font-weight="600" fill="#15803d">→ Event Loop đánh thức</text>
+
+  <!-- Arrow: RUNNING → COMPLETED -->
+  <path d="M630,240 Q700,240 700,280 Q700,380 1180,380 Q1230,380 1230,320 L1230,270" fill="none" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-red)"/>
+  <rect x="1050" y="350" width="200" height="42" rx="8" fill="#fee2e2" stroke="#fecaca" stroke-width="1"/>
+  <text x="1150" y="367" text-anchor="middle" font-size="11" font-weight="600" fill="#b91c1c">Hoàn thành hàm</text>
+  <text x="1150" y="382" text-anchor="middle" font-size="11" font-weight="600" fill="#b91c1c">→ trả kết quả</text>
+
+  <!-- ==== STATE: COMPLETED ==== -->
+  <rect x="1130" y="175" width="200" height="90" rx="16" fill="#fee2e2" stroke="#dc2626" stroke-width="2.2" filter="url(#shadow-sm)"/>
+  <text x="1230" y="213" text-anchor="middle" font-size="19" font-weight="800" fill="#b91c1c">COMPLETED</text>
+  <text x="1230" y="237" text-anchor="middle" font-size="12" font-weight="400" fill="#991b1b">Đã kết thúc</text>
+  <text x="1230" y="253" text-anchor="middle" font-size="12" font-weight="400" fill="#991b1b">trả về kết quả</text>
+
+  <!-- Flow summary line -->
+  <text x="750" y="135" text-anchor="middle" font-size="13" font-weight="600" fill="#64748b" letter-spacing="3">CREATED  →  RUNNING  →  SUSPENDED  →  RUNNING  →  COMPLETED</text>
+
+  <!-- ========== RESOURCE TABLE PANEL ========== -->
+  <rect x="30" y="420" width="1440" height="270" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="455" font-size="16" font-weight="700" fill="#334155">Chi tiết tài nguyên theo trạng thái</text>
+
+  <!-- Table Header -->
+  <rect x="60" y="470" width="1390" height="36" rx="8" fill="#f1f5f9"/>
+  <text x="130" y="494" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Trạng thái</text>
+  <text x="450" y="494" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Mô tả</text>
+  <text x="850" y="494" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Chiếm CPU?</text>
+  <text x="1150" y="494" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Chiếm RAM?</text>
+
+  <!-- Divider lines -->
+  <line x1="220" y1="475" x2="220" y2="670" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="680" y1="475" x2="680" y2="670" stroke="#e2e8f0" stroke-width="1"/>
+  <line x1="1010" y1="475" x2="1010" y2="670" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Row 1: CREATED -->
+  <rect x="60" y="510" width="1390" height="40" rx="0" fill="#fafffe"/>
+  <line x1="60" y1="550" x2="1450" y2="550" stroke="#e2e8f0" stroke-width="0.8"/>
+  <rect x="75" y="518" width="110" height="24" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="130" y="535" text-anchor="middle" font-size="13" font-weight="700" fill="#15803d">CREATED</text>
+  <text x="450" y="535" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">Coroutine được tạo nhưng chưa chạy</text>
+  <text x="850" y="535" text-anchor="middle" font-size="13" font-weight="600" fill="#dc2626">❌ Không</text>
+  <text x="1150" y="535" text-anchor="middle" font-size="13" font-weight="600" fill="#16a34a">✅ Có (~200-500 bytes)</text>
+
+  <!-- Row 2: RUNNING -->
+  <rect x="60" y="550" width="1390" height="40" rx="0" fill="#ffffff"/>
+  <line x1="60" y1="590" x2="1450" y2="590" stroke="#e2e8f0" stroke-width="0.8"/>
+  <rect x="75" y="558" width="110" height="24" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="130" y="575" text-anchor="middle" font-size="13" font-weight="700" fill="#0369a1">RUNNING</text>
+  <text x="450" y="575" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">Đang thực thi mã trên Main Thread</text>
+  <text x="850" y="575" text-anchor="middle" font-size="13" font-weight="600" fill="#16a34a">✅ Có (100%)</text>
+  <text x="1150" y="575" text-anchor="middle" font-size="13" font-weight="600" fill="#16a34a">✅ Có (stack frame + biến cục bộ)</text>
+
+  <!-- Row 3: SUSPENDED -->
+  <rect x="60" y="590" width="1390" height="40" rx="0" fill="#fafffe"/>
+  <line x1="60" y1="630" x2="1450" y2="630" stroke="#e2e8f0" stroke-width="0.8"/>
+  <rect x="75" y="598" width="110" height="24" rx="6" fill="#fff7ed" stroke="#f97316" stroke-width="1.2"/>
+  <text x="130" y="615" text-anchor="middle" font-size="13" font-weight="700" fill="#c2410c">SUSPENDED</text>
+  <text x="450" y="615" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">Đang đợi I/O tại lệnh await</text>
+  <text x="850" y="615" text-anchor="middle" font-size="13" font-weight="600" fill="#dc2626">❌ Không</text>
+  <text x="1150" y="615" text-anchor="middle" font-size="13" font-weight="600" fill="#16a34a">✅ Có (stack frame vẫn giữ trên heap)</text>
+
+  <!-- Row 4: COMPLETED -->
+  <rect x="60" y="630" width="1390" height="40" rx="0" fill="#ffffff"/>
+  <line x1="60" y1="670" x2="1450" y2="670" stroke="#e2e8f0" stroke-width="0.8"/>
+  <rect x="75" y="638" width="110" height="24" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="130" y="655" text-anchor="middle" font-size="13" font-weight="700" fill="#b91c1c">COMPLETED</text>
+  <text x="450" y="655" text-anchor="middle" font-size="13" font-weight="400" fill="#475569">Đã kết thúc, trả về kết quả</text>
+  <text x="850" y="655" text-anchor="middle" font-size="13" font-weight="600" fill="#dc2626">❌ Không</text>
+  <text x="1150" y="655" text-anchor="middle" font-size="13" font-weight="600" fill="#dc2626">❌ Không (GC thu hồi)</text>
+
+  <!-- ========== EXPLANATION PANEL ========== -->
+  <rect x="30" y="710" width="700" height="160" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="60" y="745" font-size="16" font-weight="700" fill="#334155">💡 Coroutine là gì?</text>
+  <text x="60" y="775" font-size="14" font-weight="400" fill="#475569">• Coroutine là hàm <tspan font-weight="700" font-family="Courier New, monospace" fill="#0369a1">async def</tspan>, có khả năng <tspan font-weight="700" fill="#334155">tạm dừng giữa chừng</tspan></text>
+  <text x="67" y="798" font-size="14" font-weight="400" fill="#475569">và <tspan font-weight="700" fill="#334155">tiếp tục chạy sau</tspan> khi sự kiện I/O hoàn thành.</text>
+  <text x="60" y="828" font-size="14" font-weight="400" fill="#475569">• Khác với hàm thông thường chạy <tspan font-weight="700" fill="#334155">liên tục từ đầu đến cuối</tspan>,</text>
+  <text x="67" y="851" font-size="14" font-weight="400" fill="#475569">coroutine có thể nhường CPU tại mỗi lệnh <tspan font-weight="700" font-family="Courier New, monospace" fill="#c2410c">await</tspan>.</text>
+
+  <!-- ========== LEGEND PANEL ========== -->
+  <rect x="760" y="710" width="710" height="160" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="790" y="745" font-size="16" font-weight="700" fill="#334155">Chú thích màu sắc</text>
+
+  <!-- Legend items -->
+  <rect x="790" y="760" width="24" height="18" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="824" y="774" font-size="13" font-weight="600" fill="#475569">CREATED — Khởi tạo</text>
+
+  <rect x="790" y="790" width="24" height="18" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="824" y="804" font-size="13" font-weight="600" fill="#475569">RUNNING — Đang chạy (chiếm CPU)</text>
+
+  <rect x="790" y="820" width="24" height="18" rx="5" fill="#fff7ed" stroke="#f97316" stroke-width="1.2"/>
+  <text x="824" y="834" font-size="13" font-weight="600" fill="#475569">SUSPENDED — Tạm dừng đợi I/O</text>
+
+  <rect x="790" y="850" width="24" height="18" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="824" y="864" font-size="13" font-weight="600" fill="#475569">COMPLETED — Hoàn thành &amp; giải phóng</text>
+
+  <!-- Legend arrows -->
+  <line x1="1130" y1="769" x2="1180" y2="769" stroke="#0284c7" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+  <text x="1195" y="774" font-size="12" font-weight="400" fill="#475569">Khởi chạy</text>
+
+  <line x1="1130" y1="799" x2="1180" y2="799" stroke="#f97316" stroke-width="2.5" marker-end="url(#arrow-orange)"/>
+  <text x="1195" y="804" font-size="12" font-weight="400" fill="#475569">Tạm dừng (await)</text>
+
+  <line x1="1130" y1="829" x2="1180" y2="829" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <text x="1195" y="834" font-size="12" font-weight="400" fill="#475569">Đánh thức (I/O done)</text>
+
+  <line x1="1130" y1="859" x2="1180" y2="859" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-red)"/>
+  <text x="1195" y="864" font-size="12" font-weight="400" fill="#475569">Kết thúc</text>
+</svg>

@@ -1,0 +1,329 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1100" width="1500" height="1100">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+    </marker>
+    <filter id="dropShadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#94a3b8" flood-opacity="0.18"/>
+    </filter>
+    <linearGradient id="frozenGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fecaca"/>
+      <stop offset="100%" stop-color="#fee2e2"/>
+    </linearGradient>
+    <linearGradient id="safeGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#bbf7d0"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .bg { fill: #f8fafc; }
+    .title { font: 800 32px Arial, sans-serif; fill: #0f172a; }
+    .subtitle { font: 400 16px Arial, sans-serif; fill: #475569; }
+    .txt { font: 700 15px Arial, sans-serif; fill: #334155; }
+    .txtW { font: 700 15px Arial, sans-serif; fill: #ffffff; }
+    .small { font: 400 13px Arial, sans-serif; fill: #475569; }
+    .smallW { font: 400 13px Arial, sans-serif; fill: #f1f5f9; }
+    .mono { font: 600 13px "Courier New", monospace; fill: #334155; }
+    .monoR { font: 700 13px "Courier New", monospace; fill: #dc2626; }
+    .monoG { font: 700 13px "Courier New", monospace; fill: #16a34a; }
+    .panel { fill: #ffffff; stroke: #cbd5e1; rx: 20; }
+    .box { fill: #ffffff; stroke: #334155; rx: 16; }
+    .controller { fill: #e0f2fe; stroke: #0284c7; }
+    .dep { fill: #dcfce7; stroke: #16a34a; }
+    .infra { fill: #f3e8ff; stroke: #9333ea; }
+    .warn { fill: #fff7ed; stroke: #f97316; }
+    .deny { fill: #fee2e2; stroke: #dc2626; }
+    .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+    .arrowR { stroke: #dc2626; stroke-width: 2.5; fill: none; marker-end: url(#arrowRed); }
+    .arrowG { stroke: #16a34a; stroke-width: 2.5; fill: none; marker-end: url(#arrowGreen); }
+    .dash { stroke: #64748b; stroke-width: 2; stroke-dasharray: 7 7; fill: none; }
+    .stepNum { font: 900 12px Arial, sans-serif; fill: #ffffff; }
+    .stepTxt { font: 600 12.5px Arial, sans-serif; fill: #334155; }
+    .panelLabel { font: 800 18px Arial, sans-serif; }
+    .hqLabel { font: 700 14px Arial, sans-serif; fill: #991b1b; }
+    .frozen { fill: url(#frozenGrad); stroke: #dc2626; stroke-width: 2.5; rx: 12; }
+    .safe { fill: url(#safeGrad); stroke: #16a34a; stroke-width: 2; rx: 12; }
+  </style>
+
+  <!-- Background -->
+  <rect width="1500" height="1100" class="bg"/>
+
+  <!-- Title -->
+  <text x="40" y="42" class="title">Blocking Code — Vấn đề và Giải pháp asyncio.to_thread()</text>
+  <text x="40" y="66" class="subtitle">So sánh cách xử lý hàm blocking trong async context | Main Thread vs Worker Thread</text>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!-- LEFT PANEL — PROBLEM                            -->
+  <!-- ════════════════════════════════════════════════ -->
+  <rect x="20" y="82" width="700" height="1000" rx="20" fill="#fff5f5" stroke="#fca5a5" stroke-width="2" filter="url(#dropShadow)"/>
+
+  <!-- Panel header -->
+  <rect x="20" y="82" width="700" height="48" rx="20" fill="#dc2626"/>
+  <rect x="20" y="106" width="700" height="24" fill="#dc2626"/>
+  <text x="370" y="112" text-anchor="middle" class="panelLabel" fill="#ffffff">❌  PROBLEM — NGUY HIỂM: Blocking trực tiếp</text>
+
+  <!-- Step: Gọi input() trực tiếp -->
+  <rect x="45" y="148" width="650" height="56" class="deny" rx="14" stroke-width="2" filter="url(#dropShadow)"/>
+  <text x="70" y="172" class="txt" fill="#991b1b">Coroutine gọi input() trực tiếp trên Main Thread</text>
+  <text x="70" y="192" class="monoR">user_msg = input("You: ")  # ← BLOCKING CALL!</text>
+
+  <!-- Arrow down -->
+  <line x1="370" y1="204" x2="370" y2="224" class="arrowR"/>
+
+  <!-- Main Thread Frozen -->
+  <rect x="45" y="226" width="650" height="70" class="frozen" stroke-width="2.5"/>
+  <text x="370" y="250" text-anchor="middle" class="panelLabel" fill="#991b1b">🧊 MAIN THREAD BỊ ĐÓNG BĂNG HOÀN TOÀN</text>
+  <text x="370" y="272" text-anchor="middle" class="small" fill="#991b1b">input() chờ stdin → Thread bị block → Không chạy được gì khác</text>
+  <text x="370" y="288" text-anchor="middle" class="monoR">OS syscall read(STDIN) → thread sleep...</text>
+
+  <!-- Arrow down -->
+  <line x1="370" y1="296" x2="370" y2="316" class="arrowR"/>
+
+  <!-- Event Loop Frozen Box -->
+  <rect x="45" y="318" width="650" height="190" rx="16" fill="#fef2f2" stroke="#ef4444" stroke-width="2"/>
+  <text x="370" y="346" text-anchor="middle" class="panelLabel" fill="#991b1b">🔴 Event Loop KHÔNG THỂ hoạt động</text>
+
+  <!-- Blocked items -->
+  <rect x="70" y="362" width="290" height="42" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="82" y="380" class="txt" fill="#991b1b">❌</text>
+  <text x="100" y="380" class="small" fill="#7f1d1d">Nhận dữ liệu socket mạng</text>
+  <text x="100" y="396" class="mono" fill="#991b1b">recv() từ API bị bỏ lỡ</text>
+
+  <rect x="380" y="362" width="290" height="42" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="392" y="380" class="txt" fill="#991b1b">❌</text>
+  <text x="410" y="380" class="small" fill="#7f1d1d">Xử lý timer / callback</text>
+  <text x="410" y="396" class="mono" fill="#991b1b">setTimeout bị trễ vô hạn</text>
+
+  <rect x="70" y="416" width="290" height="42" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="82" y="434" class="txt" fill="#991b1b">❌</text>
+  <text x="100" y="434" class="small" fill="#7f1d1d">Chạy bất kỳ coroutine khác</text>
+  <text x="100" y="450" class="mono" fill="#991b1b">Tất cả task bị đình trệ</text>
+
+  <rect x="380" y="416" width="290" height="42" rx="10" fill="#fee2e2" stroke="#f87171" stroke-width="1.5"/>
+  <text x="392" y="434" class="txt" fill="#991b1b">❌</text>
+  <text x="410" y="434" class="small" fill="#7f1d1d">Xử lý signal / shutdown</text>
+  <text x="410" y="450" class="mono" fill="#991b1b">Ctrl+C có thể bị bỏ qua</text>
+
+  <text x="370" y="498" text-anchor="middle" class="small" fill="#7f1d1d">⚠ Event Loop chạy cùng Main Thread → Thread block = Loop chết</text>
+
+  <!-- Arrow down -->
+  <line x1="370" y1="508" x2="370" y2="530" class="arrowR"/>
+
+  <!-- Hậu quả -->
+  <rect x="45" y="532" width="650" height="190" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="370" y="558" text-anchor="middle" class="panelLabel" fill="#991b1b">💀 HẬU QUẢ NGHIÊM TRỌNG</text>
+
+  <!-- Consequence chain -->
+  <rect x="70" y="572" width="600" height="36" rx="8" fill="#ffffff" stroke="#f87171" stroke-width="1.5"/>
+  <text x="80" y="594" class="small" fill="#991b1b">1️⃣ Token từ API stream về liên tục → tích tụ trong socket buffer (OS kernel)</text>
+
+  <line x1="370" y1="608" x2="370" y2="618" class="arrowR"/>
+
+  <rect x="70" y="620" width="600" height="36" rx="8" fill="#ffffff" stroke="#f87171" stroke-width="1.5"/>
+  <text x="80" y="642" class="small" fill="#991b1b">2️⃣ Buffer đầy → TCP flow control kích hoạt → API server ngừng gửi</text>
+
+  <line x1="370" y1="656" x2="370" y2="666" class="arrowR"/>
+
+  <rect x="70" y="668" width="600" height="36" rx="8" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+  <text x="80" y="690" class="txt" fill="#991b1b">3️⃣ CLI bị treo cứng — Người dùng không thể tương tác</text>
+
+  <!-- Timeline visualization -->
+  <rect x="45" y="740" width="650" height="100" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="370" y="764" text-anchor="middle" class="txt" fill="#64748b">⏱ Timeline — Main Thread</text>
+
+  <!-- Timeline bar -->
+  <rect x="70" y="778" width="120" height="24" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="130" y="794" text-anchor="middle" class="small" fill="#0369a1">Running</text>
+
+  <rect x="190" y="778" width="310" height="24" rx="6" fill="#dc2626"/>
+  <text x="345" y="794" text-anchor="middle" class="smallW">🧊 BLOCKED — input() chờ stdin...</text>
+
+  <rect x="500" y="778" width="60" height="24" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="530" y="794" text-anchor="middle" class="small" fill="#0369a1">Run</text>
+
+  <text x="70" y="828" class="small" fill="#64748b">t=0</text>
+  <text x="190" y="828" class="small" fill="#dc2626">t=1 (block bắt đầu)</text>
+  <text x="500" y="828" class="small" fill="#dc2626">t=N (sau khi user gõ Enter)</text>
+
+  <!-- Summary -->
+  <rect x="45" y="858" width="650" height="60" rx="12" fill="#7f1d1d"/>
+  <text x="370" y="882" text-anchor="middle" class="txtW">⛔ KẾT LUẬN: KHÔNG BAO GIỜ gọi hàm blocking trực tiếp</text>
+  <text x="370" y="902" text-anchor="middle" class="smallW">trong async context. Event Loop sẽ chết hoàn toàn.</text>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!-- RIGHT PANEL — SOLUTION                          -->
+  <!-- ════════════════════════════════════════════════ -->
+  <rect x="740" y="82" width="740" height="1000" rx="20" fill="#f0fdf4" stroke="#86efac" stroke-width="2" filter="url(#dropShadow)"/>
+
+  <!-- Panel header -->
+  <rect x="740" y="82" width="740" height="48" rx="20" fill="#16a34a"/>
+  <rect x="740" y="106" width="740" height="24" fill="#16a34a"/>
+  <text x="1110" y="112" text-anchor="middle" class="panelLabel" fill="#ffffff">✅  SOLUTION — AN TOÀN: asyncio.to_thread()</text>
+
+  <!-- BƯỚC 1 -->
+  <g transform="translate(760, 148)">
+    <circle cx="12" cy="14" r="12" fill="#16a34a"/>
+    <text x="12" y="18" text-anchor="middle" class="stepNum">1</text>
+    <text x="30" y="12" class="stepTxt">Coroutine gọi</text>
+    <text x="30" y="28" class="monoG">await asyncio.to_thread(input, prompt)</text>
+  </g>
+
+  <line x1="1110" y1="186" x2="1110" y2="198" class="arrowG"/>
+
+  <!-- BƯỚC 2 -->
+  <g transform="translate(760, 200)">
+    <circle cx="12" cy="14" r="12" fill="#16a34a"/>
+    <text x="12" y="18" text-anchor="middle" class="stepNum">2</text>
+    <rect x="28" y="0" width="680" height="34" rx="10" class="warn" stroke-width="1.5"/>
+    <text x="40" y="14" class="stepTxt">asyncio tạo Future object</text>
+    <text x="40" y="28" class="mono" fill="#9a3412">future = loop.create_future()  →  Status: PENDING 🔶</text>
+  </g>
+
+  <line x1="1110" y1="240" x2="1110" y2="252" class="arrowG"/>
+
+  <!-- BƯỚC 3 -->
+  <g transform="translate(760, 254)">
+    <circle cx="12" cy="14" r="12" fill="#16a34a"/>
+    <text x="12" y="18" text-anchor="middle" class="stepNum">3</text>
+    <rect x="28" y="0" width="680" height="50" rx="10" class="infra" stroke-width="1.5"/>
+    <text x="40" y="16" class="stepTxt" fill="#6b21a8">asyncio đẩy input() vào ThreadPoolExecutor queue</text>
+    <text x="40" y="32" class="mono" fill="#7c3aed">executor.submit(input, prompt)</text>
+    <text x="40" y="46" class="small" fill="#6b21a8">→ Worker Thread bắt đầu thực thi input() (chờ stdin riêng biệt)</text>
+  </g>
+
+  <line x1="1110" y1="310" x2="1110" y2="322" class="arrowG"/>
+
+  <!-- BƯỚC 4 -->
+  <g transform="translate(760, 324)">
+    <circle cx="12" cy="14" r="12" fill="#16a34a"/>
+    <text x="12" y="18" text-anchor="middle" class="stepNum">4</text>
+    <rect x="28" y="0" width="680" height="34" rx="10" class="controller" stroke-width="1.5"/>
+    <text x="40" y="14" class="stepTxt" fill="#075985">Coroutine gặp await future → Tạm dừng (suspend)</text>
+    <text x="40" y="28" class="mono" fill="#0369a1">yield control → nhường CPU cho Event Loop ✨</text>
+  </g>
+
+  <line x1="1110" y1="364" x2="1110" y2="376" class="arrowG"/>
+
+  <!-- BƯỚC 5 — Event Loop tự do -->
+  <g transform="translate(760, 378)">
+    <circle cx="12" cy="14" r="12" fill="#16a34a"/>
+    <text x="12" y="18" text-anchor="middle" class="stepNum">5</text>
+    <rect x="28" y="0" width="680" height="52" rx="10" class="safe" stroke-width="1.5"/>
+    <text x="40" y="16" class="stepTxt" fill="#15803d">🟢 Event Loop TỰ DO xử lý các tác vụ khác!</text>
+    <text x="40" y="32" class="small" fill="#166534">✓ Nhận token từ API   ✓ Xử lý callback   ✓ Chạy coroutine khác</text>
+    <text x="40" y="46" class="mono" fill="#16a34a">Trong project này: idle polling, stream reading...</text>
+  </g>
+
+  <!-- Parallel swim lanes -->
+  <rect x="760" y="448" width="340" height="200" rx="14" class="controller" stroke-width="1.5" filter="url(#dropShadow)"/>
+  <text x="930" y="470" text-anchor="middle" class="txt" fill="#075985">🔵 Main Thread — Event Loop</text>
+  <text x="930" y="490" text-anchor="middle" class="small" fill="#0369a1">Chạy bình thường, xử lý I/O</text>
+  <rect x="778" y="500" width="304" height="28" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="930" y="518" text-anchor="middle" class="small" fill="#0369a1">poll() → check sockets, timers</text>
+  <rect x="778" y="536" width="304" height="28" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="930" y="554" text-anchor="middle" class="small" fill="#0369a1">run callbacks, process tasks</text>
+  <rect x="778" y="572" width="304" height="28" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="930" y="590" text-anchor="middle" class="small" fill="#0369a1">handle stream data from API</text>
+  <rect x="778" y="608" width="304" height="28" rx="8" fill="#bfdbfe" stroke="#60a5fa"/>
+  <text x="930" y="626" text-anchor="middle" class="small" fill="#1e40af">⟳ lặp lại liên tục...</text>
+
+  <rect x="1130" y="448" width="330" height="200" rx="14" class="infra" stroke-width="1.5" filter="url(#dropShadow)"/>
+  <text x="1295" y="470" text-anchor="middle" class="txt" fill="#6b21a8">🟣 Worker Thread</text>
+  <text x="1295" y="490" text-anchor="middle" class="small" fill="#7c3aed">ThreadPoolExecutor</text>
+  <rect x="1148" y="508" width="294" height="46" rx="8" fill="#f3e8ff" stroke="#c084fc"/>
+  <text x="1295" y="528" text-anchor="middle" class="mono" fill="#7c3aed">input("You: ")</text>
+  <text x="1295" y="546" text-anchor="middle" class="small" fill="#6b21a8">🔒 Blocking chờ stdin...</text>
+  <text x="1295" y="580" text-anchor="middle" class="small" fill="#6b21a8">⌨ Người dùng đang gõ...</text>
+
+  <rect x="1148" y="598" width="294" height="40" rx="8" fill="#d8b4fe" stroke="#a855f7"/>
+  <text x="1295" y="614" text-anchor="middle" class="small" fill="#581c87">✅ User nhấn Enter!</text>
+  <text x="1295" y="630" text-anchor="middle" class="mono" fill="#6b21a8">return "hello"</text>
+
+  <!-- Dashed line between lanes -->
+  <line x1="1115" y1="458" x2="1115" y2="645" class="dash"/>
+
+  <!-- BƯỚC 6 -->
+  <g transform="translate(760, 660)">
+    <circle cx="12" cy="14" r="12" fill="#16a34a"/>
+    <text x="12" y="18" text-anchor="middle" class="stepNum">6</text>
+    <rect x="28" y="0" width="680" height="50" rx="10" class="infra" stroke-width="1.5"/>
+    <text x="40" y="14" class="stepTxt" fill="#6b21a8">input() trả về → Worker Thread đánh dấu Future: DONE ✅</text>
+    <text x="40" y="30" class="mono" fill="#7c3aed">future.set_result("hello")</text>
+    <text x="40" y="44" class="small" fill="#6b21a8">→ gọi event_loop.call_soon_threadsafe(callback) để báo Main Thread</text>
+  </g>
+
+  <line x1="1110" y1="716" x2="1110" y2="728" class="arrowG"/>
+
+  <!-- BƯỚC 7 -->
+  <g transform="translate(760, 730)">
+    <circle cx="12" cy="14" r="12" fill="#16a34a"/>
+    <text x="12" y="18" text-anchor="middle" class="stepNum">7</text>
+    <rect x="28" y="0" width="680" height="34" rx="10" class="controller" stroke-width="1.5"/>
+    <text x="40" y="14" class="stepTxt" fill="#075985">Event Loop nhận callback từ Worker Thread</text>
+    <text x="40" y="28" class="mono" fill="#0369a1">→ Đánh thức (resume) coroutine đang chờ Future</text>
+  </g>
+
+  <line x1="1110" y1="770" x2="1110" y2="782" class="arrowG"/>
+
+  <!-- BƯỚC 8 -->
+  <g transform="translate(760, 784)">
+    <circle cx="12" cy="14" r="12" fill="#16a34a"/>
+    <text x="12" y="18" text-anchor="middle" class="stepNum">8</text>
+    <rect x="28" y="0" width="680" height="50" rx="10" class="dep" stroke-width="1.5"/>
+    <text x="40" y="14" class="stepTxt" fill="#15803d">Coroutine tiếp tục chạy, nhận kết quả từ Future</text>
+    <text x="40" y="30" class="monoG">result = future.result()  →  "hello"</text>
+    <text x="40" y="44" class="mono" fill="#15803d">user_msg = result.strip()  # ← Xử lý bình thường</text>
+  </g>
+
+  <!-- Timeline visualization — Solution -->
+  <rect x="760" y="852" width="700" height="90" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="1110" y="874" text-anchor="middle" class="txt" fill="#64748b">⏱ Timeline — Main Thread vẫn chạy liên tục</text>
+
+  <rect x="780" y="886" width="100" height="20" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="830" y="900" text-anchor="middle" class="small" fill="#0369a1">call</text>
+  <rect x="880" y="886" width="320" height="20" rx="5" fill="#16a34a"/>
+  <text x="1040" y="900" text-anchor="middle" class="smallW">🟢 Event Loop xử lý tác vụ khác</text>
+  <rect x="1200" y="886" width="120" height="20" rx="5" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="1260" y="900" text-anchor="middle" class="small" fill="#0369a1">resume</text>
+  <rect x="1320" y="886" width="120" height="20" rx="5" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="1380" y="900" text-anchor="middle" class="small" fill="#15803d">process</text>
+
+  <text x="780" y="930" class="small" fill="#64748b">t=0</text>
+  <text x="880" y="930" class="small" fill="#16a34a">await (suspend)</text>
+  <text x="1200" y="930" class="small" fill="#0369a1">callback</text>
+  <text x="1320" y="930" class="small" fill="#15803d">kết quả</text>
+
+  <!-- Summary — Solution -->
+  <rect x="760" y="958" width="700" height="60" rx="12" fill="#15803d"/>
+  <text x="1110" y="982" text-anchor="middle" class="txtW">✅ KẾT LUẬN: asyncio.to_thread() giữ Event Loop sống</text>
+  <text x="1110" y="1002" text-anchor="middle" class="smallW">Blocking code chạy trên Worker Thread, Main Thread vẫn tự do xử lý I/O</text>
+
+  <!-- ════════════════════════════════════════════════ -->
+  <!-- LEGEND                                           -->
+  <!-- ════════════════════════════════════════════════ -->
+  <rect x="20" y="1040" width="1460" height="44" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <rect x="40" y="1052" width="16" height="16" rx="4" class="controller"/>
+  <text x="62" y="1065" class="small">Event Loop</text>
+  <rect x="160" y="1052" width="16" height="16" rx="4" class="infra"/>
+  <text x="182" y="1065" class="small">ThreadPoolExecutor</text>
+  <rect x="330" y="1052" width="16" height="16" rx="4" class="dep"/>
+  <text x="352" y="1065" class="small">Kết quả / An toàn</text>
+  <rect x="480" y="1052" width="16" height="16" rx="4" class="deny"/>
+  <text x="502" y="1065" class="small">Blocking / Nguy hiểm</text>
+  <rect x="660" y="1052" width="16" height="16" rx="4" class="warn"/>
+  <text x="682" y="1065" class="small">Future (PENDING)</text>
+  <rect x="820" y="1052" width="16" height="16" rx="4" fill="#dc2626"/>
+  <text x="842" y="1065" class="small">Thread bị block</text>
+  <rect x="970" y="1052" width="16" height="16" rx="4" fill="#16a34a"/>
+  <text x="992" y="1065" class="small">Thread hoạt động</text>
+  <line x1="1120" y1="1060" x2="1170" y2="1060" class="dash"/>
+  <text x="1180" y="1065" class="small">Thread boundary</text>
+  <text x="1380" y="1065" class="small" fill="#94a3b8">v1.0 — Phase 1</text>
+</svg>

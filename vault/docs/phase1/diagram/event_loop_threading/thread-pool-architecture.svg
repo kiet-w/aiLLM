@@ -1,0 +1,323 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1400" font-family="Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#9333ea"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#16a34a"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#f97316"/>
+    </marker>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="shadow" x="-2%" y="-2%" width="104%" height="104%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#00000018"/>
+    </filter>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1500" height="1400" rx="0" fill="#f8fafc"/>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- HEADER                                                          -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <rect x="30" y="20" width="1440" height="60" rx="12" fill="url(#headerGrad)"/>
+  <text x="50" y="58" font-weight="800" font-size="28" fill="#ffffff">Thread Pool &amp; Side Thread — Cơ chế chi tiết</text>
+  <text x="1350" y="58" font-size="14" fill="#94a3b8" text-anchor="end">asyncio · ThreadPoolExecutor</text>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- PART 1 — ThreadPoolExecutor Structure                           -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <rect x="30" y="100" width="1440" height="310" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="55" y="133" font-weight="700" font-size="18" fill="#0f172a">① ThreadPoolExecutor — Cấu trúc bên trong</text>
+  <line x1="55" y1="142" x2="420" y2="142" stroke="#0284c7" stroke-width="2.5"/>
+
+  <!-- Work Queue -->
+  <rect x="60" y="160" width="380" height="220" rx="16" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+  <text x="80" y="190" font-weight="700" font-size="16" fill="#9333ea">Hàng đợi công việc (Work Queue)</text>
+  <text x="80" y="210" font-size="13" fill="#7e22ce" font-family="'Courier New', monospace">FIFO Queue</text>
+
+  <!-- Job items -->
+  <rect x="90" y="225" width="320" height="42" rx="10" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="110" y="251" font-weight="600" font-size="14" fill="#5b21b6">📋 Job #1</text>
+  <text x="200" y="251" font-size="12" fill="#7c3aed" font-family="'Courier New', monospace">input("\n👤 Bạn: ")</text>
+
+  <rect x="90" y="275" width="320" height="42" rx="10" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/>
+  <text x="110" y="301" font-weight="600" font-size="14" fill="#5b21b6">📋 Job #2</text>
+  <text x="200" y="301" font-size="12" fill="#7c3aed" font-family="'Courier New', monospace">input("👉 Nhập API Key...")</text>
+
+  <rect x="90" y="325" width="320" height="42" rx="10" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="110" y="351" font-weight="600" font-size="14" fill="#5b21b6">📋 Job #3</text>
+  <text x="200" y="351" font-size="12" fill="#9ca3af">(waiting...)</text>
+
+  <!-- Arrow from queue to threads -->
+  <line x1="440" y1="280" x2="490" y2="280" stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="448" y="270" font-size="11" fill="#64748b">dispatch</text>
+
+  <!-- Worker Threads panel -->
+  <rect x="500" y="160" width="480" height="220" rx="16" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+  <text x="520" y="190" font-weight="700" font-size="16" fill="#9333ea">Worker Threads</text>
+
+  <!-- Thread #1 - busy -->
+  <rect x="520" y="208" width="440" height="48" rx="12" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <circle cx="540" cy="232" r="8" fill="#f59e0b"/>
+  <text x="556" y="227" font-weight="700" font-size="14" fill="#92400e">Thread #1</text>
+  <text x="556" y="245" font-size="12" fill="#b45309" font-family="'Courier New', monospace">Đang chạy input() ⏳</text>
+  <text x="880" y="237" font-size="11" fill="#92400e" font-weight="600" text-anchor="end">BUSY</text>
+
+  <!-- Thread #2 - idle -->
+  <rect x="520" y="264" width="440" height="48" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <circle cx="540" cy="288" r="8" fill="#10b981"/>
+  <text x="556" y="283" font-weight="700" font-size="14" fill="#065f46">Thread #2</text>
+  <text x="556" y="301" font-size="12" fill="#047857">Rảnh rỗi (Idle)</text>
+  <text x="880" y="293" font-size="11" fill="#065f46" font-weight="600" text-anchor="end">IDLE</text>
+
+  <!-- Thread #3 - idle -->
+  <rect x="520" y="320" width="440" height="48" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+  <circle cx="540" cy="344" r="8" fill="#10b981"/>
+  <text x="556" y="339" font-weight="700" font-size="14" fill="#065f46">Thread #3</text>
+  <text x="556" y="357" font-size="12" fill="#047857">Rảnh rỗi (Idle)</text>
+  <text x="880" y="349" font-size="11" fill="#065f46" font-weight="600" text-anchor="end">IDLE</text>
+
+  <!-- Config note -->
+  <rect x="1010" y="160" width="440" height="220" rx="16" fill="#fff7ed" stroke="#f97316" stroke-width="2"/>
+  <text x="1030" y="190" font-weight="700" font-size="16" fill="#ea580c">⚙ Cấu hình mặc định</text>
+
+  <text x="1030" y="222" font-size="14" fill="#0f172a" font-weight="600">Số lượng thread tối đa:</text>
+  <rect x="1030" y="232" width="400" height="34" rx="8" fill="#1e293b"/>
+  <text x="1050" y="255" font-size="15" fill="#fbbf24" font-family="'Courier New', monospace" font-weight="700">min(32, os.cpu_count() + 4)</text>
+
+  <text x="1030" y="292" font-size="14" fill="#0f172a" font-weight="600">Ví dụ trên CPU 8 cores:</text>
+  <rect x="1030" y="302" width="400" height="34" rx="8" fill="#1e293b"/>
+  <text x="1050" y="325" font-size="15" fill="#34d399" font-family="'Courier New', monospace" font-weight="700">min(32, 8 + 4) = 12 threads</text>
+
+  <text x="1030" y="365" font-size="13" fill="#9a3412">💡 Thread được tạo khi cần, không tạo hết ngay</text>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- PART 2 — Thread Pool usage in project (Table)                   -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <rect x="30" y="430" width="1440" height="165" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="55" y="463" font-weight="700" font-size="18" fill="#0f172a">② Thread Pool — Sử dụng trong project</text>
+  <line x1="55" y1="472" x2="380" y2="472" stroke="#0284c7" stroke-width="2.5"/>
+
+  <!-- Table header -->
+  <rect x="55" y="485" width="430" height="32" rx="6" fill="#0f172a"/>
+  <text x="75" y="506" font-weight="700" font-size="13" fill="#ffffff">Vị trí</text>
+  <rect x="485" y="485" width="440" height="32" rx="0" fill="#0f172a"/>
+  <text x="505" y="506" font-weight="700" font-size="13" fill="#ffffff">Hàm blocking</text>
+  <rect x="925" y="485" width="525" height="32" rx="6" fill="#0f172a"/>
+  <text x="945" y="506" font-weight="700" font-size="13" fill="#ffffff">Lý do</text>
+
+  <!-- Row 1 -->
+  <rect x="55" y="517" width="430" height="32" fill="#f1f5f9"/>
+  <text x="75" y="538" font-size="13" fill="#334155" font-family="'Courier New', monospace">main_async.py:L25</text>
+  <rect x="485" y="517" width="440" height="32" fill="#f1f5f9"/>
+  <text x="505" y="538" font-size="13" fill="#334155" font-family="'Courier New', monospace">input("\n👤 Bạn: ")</text>
+  <rect x="925" y="517" width="525" height="32" fill="#f1f5f9"/>
+  <text x="945" y="538" font-size="13" fill="#334155">Đọc bàn phím là blocking I/O vô hạn</text>
+
+  <!-- Row 2 -->
+  <rect x="55" y="549" width="430" height="32" fill="#ffffff"/>
+  <text x="75" y="570" font-size="13" fill="#334155" font-family="'Courier New', monospace">initialize_client.py:L17</text>
+  <rect x="485" y="549" width="440" height="32" fill="#ffffff"/>
+  <text x="505" y="570" font-size="13" fill="#334155" font-family="'Courier New', monospace">input("👉 Nhập API Key...")</text>
+  <rect x="925" y="549" width="525" height="32" fill="#ffffff"/>
+  <text x="945" y="570" font-size="13" fill="#334155">Đọc bàn phím là blocking I/O vô hạn</text>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- IMPORTANT NOTE — HTTP calls                                     -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <rect x="30" y="615" width="1440" height="55" rx="14" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+  <text x="55" y="648" font-weight="700" font-size="15" fill="#dc2626">⚠ QUAN TRỌNG:</text>
+  <text x="230" y="648" font-size="14" fill="#991b1b">HTTP calls (httpx.AsyncClient) KHÔNG dùng Thread Pool — sử dụng non-blocking socket I/O quản lý bởi Event Loop qua epoll/kqueue</text>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- PART 3 — Main Thread ↔ Side Thread Interaction Flow             -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <rect x="30" y="690" width="1440" height="430" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="55" y="723" font-weight="700" font-size="18" fill="#0f172a">③ Main Thread ↔ Side Thread — Luồng tương tác</text>
+  <line x1="55" y1="732" x2="440" y2="732" stroke="#0284c7" stroke-width="2.5"/>
+
+  <!-- Swim Lane Labels -->
+  <rect x="55" y="748" width="170" height="30" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="95" y="768" font-weight="700" font-size="13" fill="#0284c7">🧵 MAIN THREAD</text>
+
+  <rect x="820" y="748" width="170" height="30" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="858" y="768" font-weight="700" font-size="13" fill="#9333ea">🔀 SIDE THREAD</text>
+
+  <rect x="1200" y="748" width="170" height="30" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="1230" y="768" font-weight="700" font-size="13" fill="#16a34a">🌐 API SERVER</text>
+
+  <!-- Swim lane dividers -->
+  <line x1="770" y1="748" x2="770" y2="1100" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="6 4"/>
+  <line x1="1160" y1="748" x2="1160" y2="1100" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="6 4"/>
+
+  <!-- MAIN THREAD steps -->
+  <!-- Step 1: main_async -->
+  <rect x="70" y="790" width="200" height="34" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="105" y="812" font-size="13" fill="#0c4a6e" font-weight="600">main_async()</text>
+
+  <!-- Step 2: print_banner -->
+  <rect x="70" y="830" width="200" height="34" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="105" y="852" font-size="13" fill="#0c4a6e" font-weight="600">print_banner()</text>
+
+  <!-- Step 3: initialize_client -->
+  <rect x="70" y="870" width="200" height="34" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="88" y="892" font-size="13" fill="#0c4a6e" font-weight="600">initialize_client()</text>
+
+  <!-- Step 4: load history -->
+  <rect x="70" y="910" width="200" height="34" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="112" y="932" font-size="13" fill="#0c4a6e" font-weight="600">load history</text>
+
+  <!-- Flow arrows down main thread -->
+  <line x1="170" y1="824" x2="170" y2="830" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <line x1="170" y1="864" x2="170" y2="870" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <line x1="170" y1="904" x2="170" y2="910" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- Step 5: await to_thread(input) -->
+  <rect x="70" y="955" width="280" height="36" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="88" y="978" font-size="13" fill="#92400e" font-weight="700">await to_thread(input)</text>
+  <line x1="170" y1="944" x2="170" y2="955" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- Arrow to side thread -->
+  <line x1="350" y1="973" x2="810" y2="973" stroke="#9333ea" stroke-width="2.5" marker-end="url(#arrow-purple)" stroke-dasharray="8 4"/>
+  <rect x="480" y="955" width="120" height="22" rx="6" fill="#faf5ff"/>
+  <text x="498" y="971" font-size="12" fill="#7c3aed" font-weight="600">Giao việc ⟶</text>
+
+  <!-- Side Thread: input() execution -->
+  <rect x="820" y="796" width="310" height="30" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="838" y="816" font-size="12" fill="#7e22ce" font-family="'Courier New', monospace">input() → OS block chờ stdin</text>
+
+  <rect x="820" y="835" width="310" height="30" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+  <text x="838" y="855" font-size="12" fill="#7e22ce">⌨ User gõ phím... (blocking)</text>
+
+  <rect x="820" y="874" width="310" height="30" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="838" y="894" font-size="12" fill="#166534" font-weight="600">✅ Trả kết quả → Main Thread</text>
+
+  <line x1="975" y1="826" x2="975" y2="835" stroke="#9333ea" stroke-width="1.5" marker-end="url(#arrow-purple)"/>
+  <line x1="975" y1="865" x2="975" y2="874" stroke="#9333ea" stroke-width="1.5" marker-end="url(#arrow-purple)"/>
+
+  <!-- Return arrow from side thread -->
+  <path d="M820,889 Q600,889 350,973" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-green)"/>
+  <text x="560" y="925" font-size="11" fill="#16a34a" font-weight="600">⟵ trả kết quả</text>
+
+  <!-- Step 6: stream_chat() with HTTP -->
+  <rect x="70" y="1002" width="280" height="36" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="88" y="1025" font-size="13" fill="#0c4a6e" font-weight="700">stream_chat() → HTTP</text>
+  <line x1="170" y1="991" x2="170" y2="1002" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- Arrow to API Server -->
+  <line x1="350" y1="1020" x2="1200" y2="1020" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>
+  <rect x="660" y="1004" width="180" height="22" rx="6" fill="#f0fdf4"/>
+  <text x="672" y="1020" font-size="12" fill="#16a34a" font-weight="600">Network I/O (async)</text>
+
+  <!-- API Server box -->
+  <rect x="1200" y="1000" width="240" height="42" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="1220" y="1026" font-size="13" fill="#166534" font-weight="600">🌐 API Server (SSE Stream)</text>
+
+  <!-- Return from API -->
+  <path d="M1200,1042 L350,1050" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow-green)"/>
+  <text x="700" y="1055" font-size="11" fill="#16a34a">⟵ SSE chunks</text>
+
+  <!-- Step 7: print_turn_stats -->
+  <rect x="70" y="1055" width="280" height="32" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="88" y="1076" font-size="13" fill="#0c4a6e" font-weight="600">print_turn_stats() (đồng bộ)</text>
+  <line x1="170" y1="1050" x2="170" y2="1055" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- Step 8: save_to_file -->
+  <rect x="70" y="1093" width="280" height="32" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="88" y="1114" font-size="13" fill="#0c4a6e" font-weight="600">save_to_file() (đồng bộ)</text>
+  <line x1="170" y1="1087" x2="170" y2="1093" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+
+  <!-- Loop back indicator -->
+  <rect x="380" y="1093" width="200" height="32" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+  <text x="398" y="1114" font-size="13" fill="#92400e" font-weight="700">🔄 lặp lại vòng loop</text>
+  <line x1="350" y1="1109" x2="380" y2="1109" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow-orange)"/>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- PART 4 — Comparison Table: input() vs httpx                     -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <rect x="30" y="1140" width="1440" height="240" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="55" y="1173" font-weight="700" font-size="18" fill="#0f172a">④ So sánh: Tại sao input() cần Side Thread nhưng httpx thì không?</text>
+  <line x1="55" y1="1182" x2="570" y2="1182" stroke="#0284c7" stroke-width="2.5"/>
+
+  <!-- Table headers -->
+  <rect x="55" y="1195" width="60" height="34" rx="6" fill="#0f172a"/>
+  <text x="70" y="1217" font-weight="700" font-size="13" fill="#ffffff">Tiêu chí</text>
+  <rect x="115" y="1195" width="580" height="34" rx="0" fill="#fef3c7"/>
+  <text x="340" y="1217" font-weight="700" font-size="14" fill="#92400e" text-anchor="middle">input()  — stdin</text>
+  <rect x="695" y="1195" width="100" height="34" rx="0" fill="#0f172a"/>
+  <text x="745" y="1217" font-weight="700" font-size="12" fill="#ffffff" text-anchor="middle">vs</text>
+  <rect x="795" y="1195" width="625" height="34" rx="6" fill="#dcfce7"/>
+  <text x="1107" y="1217" font-weight="700" font-size="14" fill="#166534" text-anchor="middle">httpx.AsyncClient  — socket</text>
+
+  <!-- Row 1: I/O Type -->
+  <rect x="55" y="1229" width="60" height="30" fill="#f1f5f9"/>
+  <text x="70" y="1249" font-size="11" fill="#475569" font-weight="600">I/O</text>
+  <rect x="115" y="1229" width="580" height="30" fill="#fffbeb"/>
+  <text x="130" y="1249" font-size="13" fill="#92400e">🔴 Blocking synchronous I/O (stdin) — read() chặn thread vô thời hạn</text>
+  <rect x="695" y="1229" width="100" height="30" fill="#f1f5f9"/>
+  <rect x="795" y="1229" width="625" height="30" fill="#f0fdf4"/>
+  <text x="810" y="1249" font-size="13" fill="#166534">🟢 Non-blocking async I/O (socket) — O_NONBLOCK, EAGAIN</text>
+
+  <!-- Row 2: asyncio compat -->
+  <rect x="55" y="1259" width="60" height="30" fill="#ffffff"/>
+  <text x="70" y="1279" font-size="11" fill="#475569" font-weight="600">asyncio</text>
+  <rect x="115" y="1259" width="580" height="30" fill="#fff7ed"/>
+  <text x="130" y="1279" font-size="13" fill="#c2410c">❌ Không tương thích asyncio — không thể await stdin</text>
+  <rect x="695" y="1259" width="100" height="30" fill="#ffffff"/>
+  <rect x="795" y="1259" width="625" height="30" fill="#ecfdf5"/>
+  <text x="810" y="1279" font-size="13" fill="#166534">✅ Tích hợp Event Loop via epoll/kqueue</text>
+
+  <!-- Row 3: Where it runs -->
+  <rect x="55" y="1289" width="60" height="30" fill="#f1f5f9"/>
+  <text x="70" y="1309" font-size="11" fill="#475569" font-weight="600">Thread</text>
+  <rect x="115" y="1289" width="580" height="30" fill="#fffbeb"/>
+  <text x="130" y="1309" font-size="13" fill="#92400e">🔀 Chạy trên Side Thread (ThreadPoolExecutor)</text>
+  <rect x="695" y="1289" width="100" height="30" fill="#f1f5f9"/>
+  <rect x="795" y="1289" width="625" height="30" fill="#f0fdf4"/>
+  <text x="810" y="1309" font-size="13" fill="#166534">🧵 Chạy trực tiếp trên Main Thread (Event Loop)</text>
+
+  <!-- Row 4: Technical detail -->
+  <rect x="55" y="1319" width="60" height="30" fill="#ffffff"/>
+  <text x="70" y="1339" font-size="11" fill="#475569" font-weight="600">Chi tiết</text>
+  <rect x="115" y="1319" width="580" height="30" fill="#fff7ed"/>
+  <text x="130" y="1339" font-size="12" fill="#9a3412" font-family="'Courier New', monospace">blocking read on stdin fd — cannot be non-blocking</text>
+  <rect x="695" y="1319" width="100" height="30" fill="#ffffff"/>
+  <rect x="795" y="1319" width="625" height="30" fill="#ecfdf5"/>
+  <text x="810" y="1339" font-size="12" fill="#166534" font-family="'Courier New', monospace">O_NONBLOCK socket, recv() → EAGAIN if no data</text>
+
+  <!-- VS column decorations -->
+  <text x="745" y="1255" font-size="16" fill="#64748b" text-anchor="middle" font-weight="800">⚡</text>
+  <text x="745" y="1285" font-size="16" fill="#64748b" text-anchor="middle" font-weight="800">⚡</text>
+  <text x="745" y="1315" font-size="16" fill="#64748b" text-anchor="middle" font-weight="800">⚡</text>
+  <text x="745" y="1340" font-size="16" fill="#64748b" text-anchor="middle" font-weight="800">⚡</text>
+
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <!-- LEGEND                                                          -->
+  <!-- ════════════════════════════════════════════════════════════════ -->
+  <rect x="30" y="1365" width="1440" height="28" rx="8" fill="#f1f5f9" stroke="#e2e8f0" stroke-width="1"/>
+  <circle cx="60" cy="1379" r="6" fill="#0284c7"/>
+  <text x="72" y="1384" font-size="11" fill="#475569">Main Thread</text>
+  <circle cx="180" cy="1379" r="6" fill="#9333ea"/>
+  <text x="192" y="1384" font-size="11" fill="#475569">Side Thread / ThreadPool</text>
+  <circle cx="360" cy="1379" r="6" fill="#16a34a"/>
+  <text x="372" y="1384" font-size="11" fill="#475569">Network / API</text>
+  <circle cx="480" cy="1379" r="6" fill="#f59e0b"/>
+  <text x="492" y="1384" font-size="11" fill="#475569">Blocking operation</text>
+  <circle cx="630" cy="1379" r="6" fill="#dc2626"/>
+  <text x="642" y="1384" font-size="11" fill="#475569">Warning / Restriction</text>
+  <line x1="780" y1="1379" x2="830" y2="1379" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="838" y="1384" font-size="11" fill="#475569">Async / Return path</text>
+  <line x1="960" y1="1379" x2="1010" y2="1379" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="1018" y="1384" font-size="11" fill="#475569">Sync dispatch</text>
+</svg>
