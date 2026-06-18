@@ -1,6 +1,5 @@
 import os
 from typing import Any
-from dotenv import load_dotenv
 
 from ..gemini_cloud import GeminiCloudConnector
 from ..local_llm import LocalLLMConnector
@@ -15,7 +14,6 @@ __all__ = ["GeminiClient", "stream_chat"]
 
 class GeminiClient:
     def __init__(self, api_key: str | None = None, model: str | None = None, use_local: bool | None = None, local_base: str | None = None) -> None:
-        load_dotenv()
         
         self.use_local = use_local if use_local is not None else (os.getenv("USE_LOCAL_LLM", "true").lower() == "true")
         self.local_base = local_base or os.getenv("LOCAL_API_BASE") or "http://localhost:11434/v1"

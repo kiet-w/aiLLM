@@ -12,6 +12,9 @@ async def main_async() -> None:
     # 1. Khởi tạo client trực tiếp tại loop.py làm Composition Root
     client = await initialize_client()
     history = ChatHistory()
+    history.load_from_file("chat_history.json")
+    if history.history:
+        print(f"📖 Đã nạp lại {len(history.history)} tin nhắn từ lịch sử trò chuyện cũ.")
     
     print("\n💬 Hãy nhập tin nhắn. Nhập 'exit' hoặc 'quit' để thoát chương trình.")
     print("-" * 60)
@@ -40,6 +43,7 @@ async def main_async() -> None:
             
             # 3. In thống kê lượt chat thông qua cli_helper trong thư mục utils/
             print_turn_stats(user_msg, response_text, history, client)
+            history.save_to_file("chat_history.json")
             
         except KeyboardInterrupt:
             print("\n\n👋 Tạm biệt!")

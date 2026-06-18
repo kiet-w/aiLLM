@@ -11,7 +11,6 @@ def send_message(self: "GeminiCloudConnector", message: str, history: "ChatHisto
     try:
         client_any: Any = self.client
         if history:
-            history.add_user_message(message)
             response = client_any.models.generate_content(
                 model=self.model,
                 contents=history.get_gemini_messages()

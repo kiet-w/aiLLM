@@ -1,6 +1,9 @@
 # 🚦 ENTRY POINT (Nơi bạn bấm RUN để khởi động app)
 import sys
 import asyncio
+from dotenv import load_dotenv
+load_dotenv()
+
 from src.agent.executor import main_async
 
 def main():

@@ -1,3 +1,4 @@
+import sys
 import httpx
 import json
 from typing import TYPE_CHECKING
@@ -60,8 +61,8 @@ async def stream_chat_async(self: "LocalLLMConnector", message: str, history: "C
                                 }
                                 if history:
                                     history.last_usage_metadata = self.last_usage_metadata
-                        except Exception:
-                            pass
+                        except Exception as e:
+                            print(f"Warning: Failed to parse SSE line JSON: {e}", file=sys.stderr)
     except Exception as e:
         yield f"Lỗi kết nối đến Local LLM: {e}. Hãy đảm bảo server Local LLM của bạn đang chạy ở {self.local_base}."
         return

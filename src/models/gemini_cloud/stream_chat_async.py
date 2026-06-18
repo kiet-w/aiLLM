@@ -1,3 +1,4 @@
+import sys
 import httpx
 import json
 from typing import TYPE_CHECKING, Any
@@ -66,8 +67,8 @@ async def stream_chat_async(self: "GeminiCloudConnector", message: str, history:
                                 }
                                 if history:
                                     history.last_usage_metadata = self.last_usage_metadata
-                        except Exception:
-                            pass
+                        except Exception as e:
+                            print(f"Warning: Failed to parse SSE line JSON: {e}", file=sys.stderr)
     except Exception as e:
         yield f"Lỗi kết nối hoặc xử lý stream: {e}"
         return

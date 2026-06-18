@@ -46,3 +46,6 @@ vault/Untitled/
 vault/_trash/
 vault/Untitled*
 vault/Home.md
+
+# Chat History persistence
+chat_history.json

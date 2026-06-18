@@ -8,7 +8,6 @@ if TYPE_CHECKING:
 def send_message(self: "LocalLLMConnector", message: str, history: "ChatHistory | None" = None) -> str:
     # Chuẩn bị lịch sử tin nhắn
     if history:
-        history.add_user_message(message)
         messages = history.get_openai_messages()
     else:
         messages = [{"role": "user", "content": message}]

@@ -8,4 +8,6 @@ def send_message(self: "GeminiClient", message: str, history: "ChatHistory | Non
     """
     Gửi tin nhắn đến Gemini API hoặc Local LLM thông qua Connector tương ứng.
     """
+    if history:
+        history.add_user_message(message)
     return self.connector.send_message(message, history)

@@ -2,12 +2,11 @@ import time
 import asyncio
 import os
 import dotenv
+dotenv.load_dotenv()
+
 from src.models.llm_client import GeminiClient, stream_chat
 from src.utils.helpers import count_tokens_tiktoken
 from src.agent.memory import ChatHistory
-
-# Load variables
-dotenv.load_dotenv()
 
 async def run_latency_test():
     print("⏳ Running latency_first_token test...")

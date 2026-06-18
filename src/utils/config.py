@@ -1,11 +1,5 @@
 # ⚙️ Đọc file .env, cấu hình hệ thống
 import os
-from dotenv import load_dotenv
-
-# Load environment variables from .env file relative to this file's directory
-dotenv_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.env"))
-load_dotenv(dotenv_path)
-
 
 
 # Cấu hình Local LLM
