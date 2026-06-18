@@ -41,68 +41,68 @@
     <text x="40" y="35" class="panel-title">LUỒNG DỮ LIỆU LOCAL LLM STREAM</text>
 
     <!-- Block 1: User Prompt Input -->
-    <g transform="translate(250, 60)">
+    <g transform="translate(250, 45)">
       <rect width="400" height="50" class="box warn" />
       <text x="200" y="30" class="txt" text-anchor="middle">User nhập tin nhắn</text>
       <text x="200" y="44" class="small" text-anchor="middle">Ví dụ: "Gravity"</text>
     </g>
 
     <!-- Arrow down -->
-    <path d="M 450 110 L 450 140" class="arrow" />
+    <path d="M 450 95 L 450 120" class="arrow" />
 
     <!-- Block 2: executor main_async -->
-    <g transform="translate(200, 140)">
+    <g transform="translate(200, 120)">
       <rect width="500" height="55" class="box controller" />
-      <text x="250" y="25" class="txt" text-anchor="middle">main_async.py -> stream_chat()</text>
-      <text x="250" y="45" class="small" text-anchor="middle">Gọi stream_chat("Gravity", history, client)</text>
+      <text x="250" y="25" class="txt" text-anchor="middle">src/agent/executor/main_async.py</text>
+      <text x="250" y="45" class="small" text-anchor="middle">Đọc tin bằng asyncio.to_thread(input) &amp; gọi stream_chat()</text>
     </g>
 
     <!-- Arrow down -->
-    <path d="M 450 195 L 450 225" class="arrow" />
+    <path d="M 450 175 L 450 200" class="arrow" />
 
     <!-- Block 3: client.stream_chat_async -->
-    <g transform="translate(200, 225)">
+    <g transform="translate(200, 200)">
       <rect width="500" height="55" class="box controller" />
-      <text x="250" y="25" class="txt" text-anchor="middle">llm_client -> stream_chat_async()</text>
-      <text x="250" y="45" class="small" text-anchor="middle">Client điều phối gọi history.add_user_message("Gravity")</text>
+      <text x="250" y="25" class="txt" text-anchor="middle">src/models/llm_client/stream_chat_async.py</text>
+      <text x="250" y="45" class="small" text-anchor="middle">Client trực tiếp gọi history.add_user_message(message)</text>
     </g>
 
     <!-- Arrow down -->
-    <path d="M 450 280 L 450 310" class="arrow" />
+    <path d="M 450 255 L 450 280" class="arrow" />
 
     <!-- Block 4: history.add_user_message -->
-    <g transform="translate(250, 310)">
+    <g transform="translate(250, 280)">
       <rect width="400" height="50" class="box dep" />
-      <text x="200" y="30" class="txt" text-anchor="middle">agent/memory/add_user_message.py</text>
-      <text x="200" y="44" class="small" text-anchor="middle">Ghi nhận tin nhắn mới của User vào bộ nhớ RAM</text>
+      <text x="200" y="30" class="txt" text-anchor="middle">src/agent/memory/__init__.py</text>
+      <text x="200" y="44" class="small" text-anchor="middle">add_user_message(): Ghi nhận tin nhắn User vào RAM</text>
     </g>
 
     <!-- Arrow down -->
-    <path d="M 450 360 L 450 390" class="arrow" />
+    <path d="M 450 330 L 450 355" class="arrow" />
 
     <!-- Block 5: connector.stream_chat_async -->
-    <g transform="translate(150, 390)">
+    <g transform="translate(150, 355)">
       <rect width="600" height="85" class="box dep" />
-      <text x="300" y="25" class="txt" text-anchor="middle">local_llm -> stream_chat_async()</text>
+      <text x="300" y="25" class="txt" text-anchor="middle">src/models/local_llm/stream_chat_async.py</text>
       <text x="300" y="48" class="small" text-anchor="middle">1. Định dạng history sang cấu trúc API OpenAI (role/content)</text>
       <text x="300" y="68" class="small" text-anchor="middle">2. POST {local_base}/chat/completions (stream=True)</text>
     </g>
 
     <!-- Arrow down -->
-    <path d="M 450 475 L 450 505" class="arrow" />
+    <path d="M 450 440 L 450 465" class="arrow" />
 
     <!-- Block 6: Local Server -->
-    <g transform="translate(250, 505)">
+    <g transform="translate(250, 465)">
       <rect width="400" height="50" class="box infra" />
       <text x="200" y="30" class="txt" text-anchor="middle">Ollama / vLLM Server</text>
       <text x="200" y="44" class="small" text-anchor="middle">Xử lý yêu cầu chạy Local và trả về luồng dữ liệu SSE</text>
     </g>
 
     <!-- Arrow down -->
-    <path d="M 450 555 L 450 585" class="arrow" />
+    <path d="M 450 515 L 450 540" class="arrow" />
 
     <!-- Block 7: Loop SSE stream -->
-    <g transform="translate(100, 585)">
+    <g transform="translate(100, 540)">
       <rect width="700" height="260" class="box warn" style="fill: #fffbeb; stroke-dasharray: 6 6;" />
       <text x="350" y="25" class="txt" text-anchor="middle" style="fill: #ea580c;">VÒNG LẶP DÒNG DỮ LIỆU (SSE Stream Loop)</text>
 
@@ -134,29 +134,40 @@
     </g>
 
     <!-- Arrow down -->
-    <path d="M 450 845 L 450 875" class="arrow" />
+    <path d="M 450 800 L 450 825" class="arrow" />
 
     <!-- Block 8: add_model_message -->
-    <g transform="translate(250, 875)">
+    <g transform="translate(250, 825)">
       <rect width="400" height="50" class="box dep" />
-      <text x="200" y="30" class="txt" text-anchor="middle">history.add_model_message(full_response)</text>
-      <text x="200" y="44" class="small" text-anchor="middle">Lưu tin nhắn phản hồi của model vào RAM history</text>
+      <text x="200" y="30" class="txt" text-anchor="middle">src/agent/memory/__init__.py</text>
+      <text x="200" y="44" class="small" text-anchor="middle">add_model_message(): Lưu phản hồi vào RAM history</text>
     </g>
 
     <!-- Arrow down -->
-    <path d="M 450 925 L 450 955" class="arrow" />
+    <path d="M 450 875 L 450 900" class="arrow" />
 
     <!-- Block 9: CLI turn stats output -->
-    <g transform="translate(200, 955)">
+    <g transform="translate(200, 900)">
       <rect width="500" height="55" class="box controller" />
-      <text x="250" y="25" class="txt" text-anchor="middle">cli_helper.print_turn_stats()</text>
-      <text x="250" y="45" class="small" text-anchor="middle">In bảng turn stats (chi phí hiển thị là $0.00)</text>
+      <text x="250" y="25" class="txt" text-anchor="middle">src/utils/cli_helper.py -> print_turn_stats()</text>
+      <text x="250" y="45" class="small" text-anchor="middle">Tính token bằng count_tokens_tiktoken() &amp; in bảng turn stats ($0.00)</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 955 L 450 980" class="arrow" />
+
+    <!-- Block 10: save_to_file -->
+    <g transform="translate(250, 980)">
+      <rect width="400" height="50" class="box dep" />
+      <text x="200" y="30" class="txt" text-anchor="middle">src/agent/executor/main_async.py</text>
+      <text x="200" y="44" class="small" text-anchor="middle">Lưu lịch sử qua history.save_to_file("chat_history.json")</text>
     </g>
   </g>
 
   <!-- Explanation Panel at the bottom -->
   <rect x="50" y="1220" width="900" height="90" class="panel" />
   <text x="75" y="1250" class="panel-title">THÔNG TIN BỔ SUNG</text>
-  <text x="75" y="1275" class="small">• Cấu trúc tin nhắn của OpenAI sử dụng `{"role": "assistant"}` thay vì `{"role": "model"}` như của Gemini.</text>
-  <text x="75" y="1295" class="small">• Mặc dù chạy trên Local LLM không mất phí ($0.00), số lượng token tiêu thụ vẫn được tính toán chuẩn xác.</text>
+  <text x="75" y="1270" class="small">• Lịch sử chat được nạp bằng load_from_file() ở đầu chương trình và lưu qua save_to_file() ở cuối mỗi lượt.</text>
+  <text x="75" y="1285" class="small">• load_dotenv() chỉ được gọi tại các file entry points (main.py, v.v.) thay vì bên trong các cấu phần con.</text>
+  <text x="75" y="1300" class="small">• Đọc tin nhắn từ console bất đồng bộ thông qua hàm bổ trợ asyncio.to_thread(input).</text>
 </svg>

@@ -39,7 +39,7 @@
   <g transform="translate(50, 120)">
     <!-- Panel border & Title -->
     <rect width="670" height="630" class="panel" />
-    <text x="30" y="35" class="panel-title">1. PHƯƠNG THỨC: count_tokens_tiktoken()</text>
+    <text x="30" y="35" class="panel-title">1. PHƯƠNG THỨC: count_tokens_tiktoken() (src/utils/helpers/)</text>
 
     <!-- Entry Point -->
     <g transform="translate(185, 70)">
@@ -130,7 +130,7 @@
   <g transform="translate(770, 120)">
     <!-- Panel border & Title -->
     <rect width="680" height="630" class="panel" />
-    <text x="30" y="35" class="panel-title">2. PHƯƠNG THỨC: calculate_cost()</text>
+    <text x="30" y="35" class="panel-title">2. PHƯƠNG THỨC: calculate_cost() (src/utils/helpers/)</text>
 
     <!-- Entry Point -->
     <g transform="translate(190, 70)">
@@ -195,7 +195,7 @@
 
   <!-- Explanation Panel at the bottom -->
   <rect x="50" y="780" width="1400" height="90" class="panel" />
-  <text x="75" y="810" class="panel-title">THÔNG TIN BỔ SUNG: HELPER UTILITIES</text>
+  <text x="75" y="810" class="panel-title">THÔNG TIN BỔ SUNG: HELPER UTILITIES (src/utils/helpers/)</text>
   <text x="75" y="835" class="small">• **Định mức Vocabulary**: Llama 3 có vốn từ lớn hơn GPT/Gemini nên hệ số quy đổi vocabulary scale factor được áp dụng: 1.2 cho local và 1.05 cho Cloud.</text>
   <text x="75" y="855" class="small">• **Chat Template Overhead**: Bổ sung token cấu trúc (+14 cho local, +6 cho cloud) đối với luồng input đầu vào.</text>
 </svg>

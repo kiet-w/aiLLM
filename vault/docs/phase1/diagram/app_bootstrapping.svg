@@ -53,8 +53,8 @@
     <!-- Block 2: main() in main.py -->
     <g transform="translate(250, 140)">
       <rect width="400" height="55" class="box controller" />
-      <text x="200" y="25" class="txt" text-anchor="middle">main.py -> main()</text>
-      <text x="200" y="45" class="small" text-anchor="middle">Gọi asyncio.run(main_async())</text>
+      <text x="200" y="25" class="txt" text-anchor="middle">main.py (nạp dotenv và khởi chạy)</text>
+      <text x="200" y="45" class="small" text-anchor="middle">Gọi load_dotenv() và asyncio.run(main_async())</text>
     </g>
 
     <!-- Arrow down -->
@@ -83,13 +83,14 @@
 
     <!-- Block 5: Init ChatHistory -->
     <g transform="translate(250, 410)">
-      <rect width="400" height="55" class="box dep" />
-      <text x="200" y="25" class="txt" text-anchor="middle">Khởi tạo ChatHistory()</text>
-      <text x="200" y="45" class="small" text-anchor="middle">Quản lý và lưu lịch sử chat trong RAM</text>
+      <rect width="400" height="65" class="box dep" />
+      <text x="200" y="20" class="txt" text-anchor="middle">Khởi tạo ChatHistory() &amp; Phục hồi</text>
+      <text x="200" y="40" class="small" text-anchor="middle">Nạp lịch sử từ chat_history.json qua load_from_file()</text>
+      <text x="200" y="56" class="small" text-anchor="middle">Lưu chat_history.json sau mỗi lượt tương tác</text>
     </g>
 
     <!-- Arrow down -->
-    <path d="M 450 465 L 450 495" class="arrow" />
+    <path d="M 450 475 L 450 495" class="arrow" />
 
     <!-- Block 6: CLI Loop Block -->
     <g transform="translate(150, 495)">
@@ -100,7 +101,7 @@
       <g transform="translate(50, 45)">
         <rect width="500" height="55" class="box controller" />
         <text x="250" y="25" class="txt" text-anchor="middle" style="font-size: 15px;">Đọc user input không chặn</text>
-        <text x="250" y="45" class="mono" text-anchor="middle">loop.run_in_executor(None, input, "You: ")</text>
+        <text x="250" y="45" class="mono" text-anchor="middle">await asyncio.to_thread(input, "Bạn: ")</text>
       </g>
 
       <!-- Arrow down -->
@@ -135,8 +136,9 @@
   </g>
 
   <!-- Explanation Panel at the bottom -->
-  <rect x="50" y="920" width="900" height="90" class="panel" />
-  <text x="75" y="950" class="panel-title">THÔNG TIN BỔ SUNG</text>
-  <text x="75" y="975" class="small">• Việc gọi `input()` trong `loop.run_in_executor` chạy trên thread pool phụ giúp cho luồng chính `asyncio` không bị khóa.</text>
-  <text x="75" y="995" class="small">• `initialize_client()` tự động đọc các biến môi trường cấu hình tại tệp `.env` để cấu hình connector.</text>
+  <rect x="50" y="920" width="900" height="100" class="panel" />
+  <text x="75" y="945" class="panel-title">THÔNG TIN BỔ SUNG</text>
+  <text x="75" y="965" class="small">• Việc gọi `input()` trong `asyncio.to_thread` chạy trên thread pool phụ giúp cho luồng chính `asyncio` không bị khóa.</text>
+  <text x="75" y="985" class="small">• Tệp entry point (`main.py`) trực tiếp gọi `load_dotenv()` để nạp các biến cấu hình từ tệp `.env` một lần duy nhất.</text>
+  <text x="75" y="1005" class="small">• Lịch sử hội thoại được tự động phục hồi và ghi lại qua hai hàm `load_from_file` và `save_to_file` của `ChatHistory`.</text>
 </svg>

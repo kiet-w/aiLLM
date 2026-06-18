@@ -49,10 +49,10 @@
     <!-- Arrow down -->
     <path d="M 260 120 L 260 160" class="arrow" />
 
-    <!-- Step 2: run_in_executor call -->
+    <!-- Step 2: asyncio.to_thread call -->
     <g transform="translate(70, 160)">
       <rect width="380" height="60" class="box warn" />
-      <text x="190" y="25" class="txt" text-anchor="middle">loop.run_in_executor()</text>
+      <text x="190" y="25" class="txt" text-anchor="middle">asyncio.to_thread()</text>
       <text x="190" y="44" class="small" text-anchor="middle">Ủy quyền gọi hàm blocking input() lên luồng phụ</text>
     </g>
 
@@ -151,5 +151,5 @@
   <!-- Explanation Panel at the bottom -->
   <rect x="50" y="750" width="1100" height="80" class="panel" />
   <text x="75" y="780" class="panel-title">THÔNG TIN BỔ SUNG</text>
-  <text x="75" y="805" class="small">• Nhờ cơ chế bất đồng bộ thông qua `run_in_executor`, luồng chính (trái) không bị đứng cứng đơ khi luồng phụ (phải) đang ở trạng thái BLOCKING chờ phím.</text>
+  <text x="75" y="805" class="small">• Nhờ cơ chế bất đồng bộ thông qua `asyncio.to_thread`, luồng chính (trái) không bị đứng cứng đơ khi luồng phụ (phải) đang ở trạng thái BLOCKING chờ phím.</text>
 </svg>
