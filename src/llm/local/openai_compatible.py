@@ -1,38 +1,32 @@
 import httpx
 import json
 import requests
-from typing import TYPE_CHECKING, Any, cast, AsyncGenerator
-from src.utils.logger import logger
+from typing import Any, AsyncGenerator, TYPE_CHECKING, cast
+
 from src.llm.base import BaseLLMClient
+from src.llm.exceptions import LocalLLMConnectionError
+from src.utils.logger import logger
+
+if TYPE_CHECKING:
+    from src.core.memory import ChatHistory
 
 try:
     from openai import OpenAI
 except ImportError:
     OpenAI = None
 
-if TYPE_CHECKING:
-    from src.core.memory import ChatHistory
 
 class LocalLLMConnector(BaseLLMClient):
     """
-    Kết nối server Local LLM cục bộ qua OpenAI Compatibility Endpoint.
-    Hỗ trợ cả đồng bộ (OpenAI SDK / Requests) và bất đồng bộ (HTTPX stream).
+    Kết nối với Local LLM qua OpenAI Compatible API (Ollama, LM Studio, vLLM...).
     """
+
     def __init__(self, local_base: str, model: str, api_key: str = "local") -> None:
-        self.local_base: str = local_base
-        self._model: str = model
-        self.api_key: str = api_key
-        self.local_client: Any = None
+        self.local_base = local_base.rstrip("/")
+        self._model = model
+        self.api_key = api_key
+        self.local_client: Any = self._create_client()
         self._last_usage_metadata: dict[str, int] | None = None
-        
-        if OpenAI:
-            try:
-                self.local_client = OpenAI(
-                    base_url=self.local_base,
-                    api_key=self.api_key
-                )
-            except Exception as e:
-                logger.error(f"Lỗi khi khởi tạo OpenAI Client cho Local LLM: {e}")
 
     @property
     def use_local(self) -> bool:
@@ -50,6 +44,15 @@ class LocalLLMConnector(BaseLLMClient):
     def last_usage_metadata(self, value: dict[str, int] | None) -> None:
         self._last_usage_metadata = value
 
+    def _create_client(self) -> Any:
+        if not OpenAI:
+            return None
+        try:
+            return OpenAI(base_url=self.local_base, api_key=self.api_key)
+        except Exception as e:
+            logger.warning(f"Không tạo được OpenAI client: {e}")
+            return None
+
     def send_message(self, message: str, history: "ChatHistory | None" = None) -> str:
         """Gửi tin nhắn đồng bộ."""
         if history:
@@ -57,103 +60,96 @@ class LocalLLMConnector(BaseLLMClient):
         else:
             messages = [{"role": "user", "content": message}]
 
-        # Ưu tiên sử dụng OpenAI SDK nếu có
+        # Ưu tiên OpenAI SDK
         if self.local_client:
             try:
-                response: Any = self.local_client.chat.completions.create(
+                response = self.local_client.chat.completions.create(
                     model=self.model,
                     messages=cast(Any, messages)
                 )
-                response_text = str(response.choices[0].message.content or "")
+                text = response.choices[0].message.content or ""
                 if history:
-                    history.add_model_message(response_text)
-                return response_text
+                    history.add_model_message(text)
+                return text
             except Exception as e:
-                logger.warning(f"Lỗi gọi Local LLM qua OpenAI SDK: {e}. Thử fallback...")
-                
-        # Fallback sang gọi HTTP Request đồng bộ trực tiếp
+                logger.warning(f"OpenAI SDK lỗi, fallback sang requests: {e}")
+
+        # Fallback requests
         try:
             url = f"{self.local_base}/chat/completions"
             headers = {"Content-Type": "application/json"}
-            if self.api_key:
+            if self.api_key and self.api_key != "local":
                 headers["Authorization"] = f"Bearer {self.api_key}"
-                
-            data = {
-                "model": self.model,
-                "messages": messages
-            }
-            res = requests.post(url, headers=headers, json=data, timeout=60)
-            res.raise_for_status()
-            response_json = res.json()
-            response_text = str(response_json["choices"][0]["message"]["content"] or "")
+
+            resp = requests.post(url, headers=headers, json={"model": self.model, "messages": messages}, timeout=60)
+            resp.raise_for_status()
+            data = resp.json()
+            text = data["choices"][0]["message"]["content"] or ""
             if history:
-                history.add_model_message(response_text)
-            return response_text
+                history.add_model_message(text)
+            return text
         except Exception as e:
-            logger.error(f"Lỗi gọi Local LLM qua HTTP Request: {e}")
-            return f"Lỗi gọi Local LLM: {e}. Đảm bảo server đang chạy tại {self.local_base}."
+            raise LocalLLMConnectionError(f"Lỗi Local LLM: {e}") from e
 
     async def stream_chat_async(self, message: str, history: "ChatHistory | None" = None) -> AsyncGenerator[str, None]:
-        """Streaming bất đồng bộ qua Local Server."""
+        """Streaming async."""
         if history:
             messages = history.get_openai_messages()
         else:
             messages = [{"role": "user", "content": message}]
-            
+
         url = f"{self.local_base}/chat/completions"
         headers = {"Content-Type": "application/json"}
-        if self.api_key:
+        if self.api_key and self.api_key != "local":
             headers["Authorization"] = f"Bearer {self.api_key}"
-            
+
         payload = {
             "model": self.model,
             "messages": messages,
             "stream": True,
             "stream_options": {"include_usage": True}
         }
-        
+
         response_text = ""
         try:
             async with httpx.AsyncClient() as client:
-                async with client.stream("POST", url, headers=headers, json=payload, timeout=60.0) as response:
-                    if response.status_code != 200:
-                        error_body = await response.aread()
-                        yield f"Lỗi Local LLM (HTTP {response.status_code}): {error_body.decode('utf-8', errors='ignore')}"
+                async with client.stream("POST", url, headers=headers, json=payload, timeout=120.0) as resp:
+                    if resp.status_code != 200:
+                        error = await resp.aread()
+                        yield f"Lỗi Local LLM ({resp.status_code}): {error.decode(errors='ignore')}"
                         return
-                    
-                    async for line in response.aiter_lines():
+
+                    async for line in resp.aiter_lines():
                         line = line.strip()
-                        if not line:
+                        if not line or not line.startswith("data: "):
                             continue
-                        if line.startswith("data: "):
-                            data_str = line[6:].strip()
-                            if data_str == "[DONE]":
-                                break
-                            try:
-                                data = json.loads(data_str)
-                                choices = data.get("choices", [])
-                                if choices:
-                                    delta = choices[0].get("delta", {})
-                                    chunk = delta.get("content", "")
-                                    if chunk:
-                                        response_text += chunk
-                                        yield chunk
-                                
-                                usage = data.get("usage")
-                                if usage:
-                                    self.last_usage_metadata = {
-                                        "prompt_tokens": usage.get("prompt_tokens", 0),
-                                        "completion_tokens": usage.get("completion_tokens", 0),
-                                        "total_tokens": usage.get("total_tokens", 0)
-                                    }
-                                    if history:
-                                        history.last_usage_metadata = self.last_usage_metadata
-                            except Exception as e:
-                                logger.warning(f"Lỗi parse JSON dòng SSE Local LLM: {e}")
+                        data_str = line[6:].strip()
+                        if data_str == "[DONE]":
+                            break
+
+                        try:
+                            data = json.loads(data_str)
+                            # Content chunk
+                            if choices := data.get("choices"):
+                                if chunk := choices[0].get("delta", {}).get("content", ""):
+                                    response_text += chunk
+                                    yield chunk
+
+                            # Usage
+                            if usage := data.get("usage"):
+                                self.last_usage_metadata = {
+                                    "prompt_tokens": usage.get("prompt_tokens", 0),
+                                    "completion_tokens": usage.get("completion_tokens", 0),
+                                    "total_tokens": usage.get("total_tokens", 0)
+                                }
+                                if history:
+                                    history.last_usage_metadata = self.last_usage_metadata
+                        except Exception as e:
+                            logger.warning(f"Parse SSE error: {e}")
         except Exception as e:
-            logger.error(f"Lỗi kết nối stream Local LLM: {e}")
-            yield f"Lỗi kết nối Local LLM: {e}. Đảm bảo server đang chạy tại {self.local_base}."
+            logger.error(f"Stream Local LLM error: {e}")
+            yield f"Lỗi kết nối Local LLM: {e}"
             return
-            
+
         if history and response_text:
             history.add_model_message(response_text)

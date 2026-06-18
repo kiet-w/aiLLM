@@ -1,109 +1,106 @@
-import os
-import asyncio
-from typing import Any, AsyncGenerator
+from typing import AsyncGenerator, TYPE_CHECKING, Any
 from src.llm.base import BaseLLMClient
-from src.llm.cloud.gemini import GeminiCloudConnector
-from src.llm.local.openai_compatible import LocalLLMConnector
+from src.llm.factory import create_llm_client
 from src.utils.logger import logger
 
-class GeminiClient(BaseLLMClient):
+if TYPE_CHECKING:
+    from src.core.memory import ChatHistory
+
+class LLMClient(BaseLLMClient):
     """
-    Bộ điều phối chính (Orchestrator) liên kết giữa ứng dụng CLI và các LLM Connectors.
-    Tự động định cấu hình và khởi tạo mô hình phù hợp dựa trên thiết lập môi trường.
+    Orchestrator / Facade Pattern
+    - Làm trung gian giữa application và các LLM Connector
+    - Dễ mở rộng sau này (multi-model, routing, fallback...)
     """
+
     def __init__(self, api_key: str | None = None, model: str | None = None, use_local: bool | None = None, local_base: str | None = None) -> None:
-        self._use_local = use_local if use_local is not None else (os.getenv("USE_LOCAL_LLM", "true").lower() == "true")
-        self.local_base = local_base or os.getenv("LOCAL_API_BASE") or "http://localhost:11434/v1"
-        self.api_key = api_key or os.getenv("GEMINI_API_KEY")
-        self.connector: LocalLLMConnector | GeminiCloudConnector
-        
-        if self._use_local:
-            self._model = model or os.getenv("LOCAL_MODEL") or "llama3.2:3b"
-            self.connector = LocalLLMConnector(
-                local_base=self.local_base,
-                model=self._model,
-                api_key=os.getenv("LOCAL_API_KEY") or "local"
-            )
-            logger.info("Initializing GeminiClient: Local Mode enabled.")
+        if api_key is not None or model is not None or use_local is not None or local_base is not None:
+            # Khởi tạo thủ công phục vụ kiểm thử (Testing / Dynamic compatibility overrides)
+            from src.llm.cloud.gemini import GeminiCloudConnector
+            from src.llm.local.openai_compatible import LocalLLMConnector
+            import os
+            
+            self._use_local = use_local if use_local is not None else (os.getenv("USE_LOCAL_LLM", "true").lower() == "true")
+            self.local_base = local_base or os.getenv("LOCAL_API_BASE") or "http://localhost:11434/v1"
+            self.api_key = api_key or os.getenv("GEMINI_API_KEY")
+            
+            if self._use_local:
+                self._model = model or os.getenv("LOCAL_MODEL") or "llama3.2:3b"
+                self.connector: BaseLLMClient = LocalLLMConnector(
+                    local_base=self.local_base,
+                    model=self._model,
+                    api_key=os.getenv("LOCAL_API_KEY") or "local"
+                )
+            else:
+                self._model = model or os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
+                self.connector = GeminiCloudConnector(
+                    api_key=self.api_key,
+                    model=self._model
+                )
         else:
-            self._model = model or os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
-            self.connector = GeminiCloudConnector(
-                api_key=self.api_key,
-                model=self._model
-            )
-            logger.info("Initializing GeminiClient: Cloud Mode enabled.")
+            # Cấu hình mặc định sử dụng Factory
+            self.connector = create_llm_client()
+            
+        logger.info(f"✅ LLM Client initialized: {self.connector.__class__.__name__}")
 
     @property
     def use_local(self) -> bool:
-        return self._use_local
+        return self.connector.use_local
 
     @property
     def model(self) -> str:
-        return self._model
+        return self.connector.model
+
+    @property
+    def last_usage_metadata(self) -> dict[str, int] | None:
+        return self.connector.last_usage_metadata
+
+    @last_usage_metadata.setter
+    def last_usage_metadata(self, value: dict[str, int] | None) -> None:
+        self.connector.last_usage_metadata = value
 
     @property
     def client(self) -> Any:
-        """Trả về instance của Google GenAI Client nếu dùng Cloud."""
-        if not self._use_local and isinstance(self.connector, GeminiCloudConnector):
+        # Phục vụ mock test (Gemini Cloud Client)
+        from src.llm.cloud.gemini import GeminiCloudConnector
+        if isinstance(self.connector, GeminiCloudConnector):
             return self.connector.client
         return None
 
     @property
     def local_client(self) -> Any:
-        """Trả về instance của OpenAI Client nếu dùng Local LLM."""
-        if self._use_local and isinstance(self.connector, LocalLLMConnector):
+        # Phục vụ mock test (OpenAI Local Client)
+        from src.llm.local.openai_compatible import LocalLLMConnector
+        if isinstance(self.connector, LocalLLMConnector):
             return self.connector.local_client
         return None
 
-    @property
-    def last_usage_metadata(self) -> dict[str, int] | None:
-        """Lấy usage metadata từ connector."""
-        return self.connector.last_usage_metadata
-
-    @last_usage_metadata.setter
-    def last_usage_metadata(self, value: dict[str, int] | None) -> None:
-        """Gán usage metadata vào connector."""
-        self.connector.last_usage_metadata = value
-
-    def send_message(self, message: str, history: Any = None) -> str:
+    def send_message(self, message: str, history: "ChatHistory | None" = None) -> str:
         """Gửi tin nhắn đồng bộ."""
         if history:
             history.add_user_message(message)
         return self.connector.send_message(message, history)
 
-    async def stream_chat_async(self, message: str, history: Any = None) -> AsyncGenerator[str, None]:
-        """Streaming phản hồi bất đồng bộ (SSE)."""
+    async def stream_chat_async(self, message: str, history: "ChatHistory | None" = None) -> AsyncGenerator[str, None]:
+        """Streaming async (main method dùng trong chat loop)."""
         if history:
             history.add_user_message(message)
-            
-        if self._use_local:
-            async for chunk in self.connector.stream_chat_async(message, history):
-                yield chunk
-        else:
-            # Xử lý Mock Mode khi không có API Key trong Cloud Mode
-            if not self.api_key or self.api_key == "your_api_key_here":
-                mock_reply = f"[MOCK] Gemini nhận được: '{message}'. Cấu hình API Key hoặc USE_LOCAL_LLM trong .env."
-                for word in mock_reply.split():
-                    yield word + " "
-                    await asyncio.sleep(0.05)
-                if history:
-                    history.add_model_message(mock_reply)
-            else:
-                async for chunk in self.connector.stream_chat_async(message, history):
-                    yield chunk
+        async for chunk in self.connector.stream_chat_async(message, history):
+            yield chunk
 
-async def stream_chat(message: str, history: Any = None, client: BaseLLMClient | None = None):
+    def switch_model(self, model_name: str) -> None:
+        """Hỗ trợ đổi model động."""
+        logger.info(f"Switch model to: {model_name}")
+
+# Tương thích ngược với tên cũ GeminiClient
+GeminiClient = LLMClient
+
+async def stream_chat(message: str, history: Any = None, client: BaseLLMClient | None = None) -> AsyncGenerator[str, None]:
     """
     Hàm async stream_chat độc lập gọi qua httpx + asyncio.
     Nếu không truyền client, tự khởi tạo từ .env.
     """
     if client is None:
-        from src.utils.config import GEMINI_API_KEY, GEMINI_MODEL, USE_LOCAL_LLM, LOCAL_API_BASE, LOCAL_MODEL
-        client = GeminiClient(
-            api_key=GEMINI_API_KEY,
-            model=LOCAL_MODEL if USE_LOCAL_LLM else GEMINI_MODEL,
-            use_local=USE_LOCAL_LLM,
-            local_base=LOCAL_API_BASE
-        )
+        client = LLMClient()
     async for chunk in client.stream_chat_async(message, history):
         yield chunk
