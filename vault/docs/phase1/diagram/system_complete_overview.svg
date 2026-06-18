@@ -137,7 +137,7 @@
     
     <g transform="translate(50, 70)">
       <rect width="350" height="60" class="box controller" />
-      <text x="175" y="25" class="txt" text-anchor="middle">GeminiClient (Orchestrator)</text>
+      <text x="175" y="25" class="txt" text-anchor="middle">LLMClient (Orchestrator)</text>
       <text x="175" y="45" class="small" text-anchor="middle">Mô hình Strategy Pattern chính</text>
     </g>
 
@@ -159,7 +159,7 @@
     <!-- Note Box: Why memory methods return None -->
     <g transform="translate(50, 430)">
       <rect width="350" height="88" class="box warn" style="fill: #fffbeb; stroke: #f97316; stroke-dasharray: 4 4;" />
-      <text x="20" y="22" class="small" style="font-weight: bold; fill: #ea580c;">📌 Memory: src/agent/memory/__init__.py</text>
+      <text x="20" y="22" class="small" style="font-weight: bold; fill: #ea580c;">📌 Memory: src/core/memory.py</text>
       <text x="20" y="45" class="small" style="fill: #ea580c; font-size: 11px;">Các hàm add_*() thay đổi trực tiếp trạng thái RAM</text>
       <text x="20" y="62" class="small" style="fill: #ea580c; font-size: 11px;">(in-place mutation -> None), nạp/lưu qua file</text>
       <text x="20" y="78" class="small" style="fill: #ea580c; font-size: 11px;">chat_history.json sau mỗi lượt chat.</text>
@@ -181,7 +181,7 @@
     <!-- Branch Cloud (False) -->
     <g transform="translate(280, 40)">
       <rect width="380" height="210" class="panel" style="stroke: #9333ea; fill: #faf5ff;" />
-      <text x="20" y="30" class="panel-title" style="fill: #9333ea; font-size: 12px;">GEMINI CLOUD STRATEGY (src/models/gemini_cloud/)</text>
+      <text x="20" y="30" class="panel-title" style="fill: #9333ea; font-size: 12px;">GEMINI CLOUD STRATEGY (src/llm/cloud/)</text>
       
       <g transform="translate(20, 60)">
         <rect width="340" height="50" class="box dep" />
@@ -197,7 +197,7 @@
     <!-- Branch Local (True) -->
     <g transform="translate(280, 280)">
       <rect width="380" height="210" class="panel" style="stroke: #0284c7; fill: #f0f9ff;" />
-      <text x="20" y="30" class="panel-title" style="fill: #0284c7; font-size: 12px;">LOCAL LLM STRATEGY (src/models/local_llm/)</text>
+      <text x="20" y="30" class="panel-title" style="fill: #0284c7; font-size: 12px;">LOCAL LLM STRATEGY (src/llm/local/)</text>
       
       <g transform="translate(20, 60)">
         <rect width="340" height="50" class="box dep" />

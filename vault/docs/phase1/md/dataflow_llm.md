@@ -36,7 +36,7 @@ Tài liệu này chi tiết hóa luồng đi của dữ liệu qua từng chốt
 [src/cli/main_loop.py](file:///home/baudui/Downloads/llm/src/cli/main_loop.py) -> Gọi `initialize_client()` từ `src/llm/initialize.py`
     │
     ▼ initialize_client()
-[src/llm/initialize.py](file:///home/baudui/Downloads/llm/src/llm/initialize.py) -> Kiểm tra `USE_LOCAL_LLM` từ config để khởi tạo GeminiClient
+[src/llm/initialize.py](file:///home/baudui/Downloads/llm/src/llm/initialize.py) -> Kiểm tra `USE_LOCAL_LLM` từ config để khởi tạo LLMClient
     │
     ▼ main_async()
 [src/cli/main_loop.py](file:///home/baudui/Downloads/llm/src/cli/main_loop.py) -> Khởi tạo `ChatHistory` và nạp lịch sử cũ từ `chat_history.json`
@@ -75,29 +75,29 @@ User nhập: "Gravity"
 [src/llm/client.py](file:///home/baudui/Downloads/llm/src/llm/client.py) -> Gọi `connector.stream_chat_async("Gravity", history)`
     │
     ▼ stream_chat_async() trong gemini_cloud module
-[src/llm/gemini_cloud.py](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py) -> Định dạng history sang cấu trúc content của Gemini API
+[src/llm/cloud/gemini.py](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py) -> Định dạng history sang cấu trúc content của Gemini API
     │
     ▼
-[src/llm/gemini_cloud.py](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py) -> Thiết lập kết nối HTTP POST và gọi `httpx.AsyncClient().stream(...)`
+[src/llm/cloud/gemini.py](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py) -> Thiết lập kết nối HTTP POST và gọi `httpx.AsyncClient().stream(...)`
     │
     ▼ (Kết nối HTTPS) -> Google Gemini API Server
     │
     ▼ (Mở luồng SSE stream) -> Trả về chunks dữ liệu liên tục dạng JSON
     │
     ▼ stream_chat_async() trong gemini_cloud module (Vòng lặp dòng dữ liệu)
-[src/llm/gemini_cloud.py](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py) -> Trích xuất text chunk từ JSON payload của Google SSE
+[src/llm/cloud/gemini.py](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py) -> Trích xuất text chunk từ JSON payload của Google SSE
     │
     ▼
-[src/llm/gemini_cloud.py](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py) -> Yield text chunk về cho `client.py` -> Yield về cho `main_loop.py`
+[src/llm/cloud/gemini.py](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py) -> Yield text chunk về cho `client.py` -> Yield về cho `main_loop.py`
     │
     ▼ main_loop.py
 [src/cli/main_loop.py](file:///home/baudui/Downloads/llm/src/cli/main_loop.py) -> In trực tiếp token ra console bằng `print(chunk, end="", flush=True)`
     │
     ▼ stream_chat_async() trong gemini_cloud module (Đọc chunk cuối chứa usageMetadata)
-[src/llm/gemini_cloud.py](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py) -> Lưu `last_usage_metadata` vào Connector và cập nhật `history.last_usage_metadata`
+[src/llm/cloud/gemini.py](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py) -> Lưu `last_usage_metadata` vào Connector và cập nhật `history.last_usage_metadata`
     │
     ▼ stream_chat_async() trong gemini_cloud module
-[src/llm/gemini_cloud.py](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py) -> Gọi `history.add_model_message(full_response)`
+[src/llm/cloud/gemini.py](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py) -> Gọi `history.add_model_message(full_response)`
     │
     ▼ add_model_message() trong memory module
 [src/core/memory.py](file:///home/baudui/Downloads/llm/src/core/memory.py) -> Cập nhật tin nhắn của model vào RAM history
@@ -132,7 +132,7 @@ User nhập: "Gravity"
 [src/llm/client.py](file:///home/baudui/Downloads/llm/src/llm/client.py) -> Gọi `connector.stream_chat_async("Gravity", history)`
     │
     ▼ stream_chat_async() trong local_llm module
-[src/llm/local_llm.py](file:///home/baudui/Downloads/llm/src/llm/local_llm.py) -> Gửi yêu cầu POST tới local server `{local_base}/chat/completions` (ví dụ: http://localhost:11434/v1)
+[src/llm/local/openai_compatible.py](file:///home/baudui/Downloads/llm/src/llm/local/openai_compatible.py) -> Gửi yêu cầu POST tới local server `{local_base}/chat/completions` (ví dụ: http://localhost:11434/v1)
     │              - Payload: {"model": model, "messages": messages, "stream": True}
     │
     ▼ (Kết nối localhost) -> Ollama / vLLM Server
@@ -140,19 +140,19 @@ User nhập: "Gravity"
     ▼ (Nhận SSE stream) -> Trả về các chunks dữ liệu JSON liên tiếp
     │
     ▼ stream_chat_async() trong local_llm module (Vòng lặp dòng dữ liệu)
-[src/llm/local_llm.py](file:///home/baudui/Downloads/llm/src/llm/local_llm.py) -> Trích xuất text chunk từ `choices[0]["delta"]["content"]`
+[src/llm/local/openai_compatible.py](file:///home/baudui/Downloads/llm/src/llm/local/openai_compatible.py) -> Trích xuất text chunk từ `choices[0]["delta"]["content"]`
     │
     ▼
-[src/llm/local_llm.py](file:///home/baudui/Downloads/llm/src/llm/local_llm.py) -> Yield text chunk về cho `client.py` -> Yield về cho `main_loop.py`
+[src/llm/local/openai_compatible.py](file:///home/baudui/Downloads/llm/src/llm/local/openai_compatible.py) -> Yield text chunk về cho `client.py` -> Yield về cho `main_loop.py`
     │
     ▼ main_loop.py
 [src/cli/main_loop.py](file:///home/baudui/Downloads/llm/src/cli/main_loop.py) -> In trực tiếp ra console theo thời gian thực
     │
     ▼ stream_chat_async() trong local_llm module (Nhận chunk cuối chứa usage metadata)
-[src/llm/local_llm.py](file:///home/baudui/Downloads/llm/src/llm/local_llm.py) -> Lưu `last_usage_metadata` và cập nhật `history.last_usage_metadata`
+[src/llm/local/openai_compatible.py](file:///home/baudui/Downloads/llm/src/llm/local/openai_compatible.py) -> Lưu `last_usage_metadata` và cập nhật `history.last_usage_metadata`
     │
     ▼ stream_chat_async() trong local_llm module
-[src/llm/local_llm.py](file:///home/baudui/Downloads/llm/src/llm/local_llm.py) -> Gọi `history.add_model_message(full_response)`
+[src/llm/local/openai_compatible.py](file:///home/baudui/Downloads/llm/src/llm/local/openai_compatible.py) -> Gọi `history.add_model_message(full_response)`
     │
     ▼ add_model_message() trong memory module
 [src/core/memory.py](file:///home/baudui/Downloads/llm/src/core/memory.py) -> Lưu tin nhắn phản hồi của model vào RAM history

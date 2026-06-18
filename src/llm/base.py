@@ -7,29 +7,9 @@ if TYPE_CHECKING:
 class BaseLLMClient(ABC):
     """Base class chung cho tất cả LLM Client (Cloud & Local)"""
 
-    @property
-    @abstractmethod
-    def use_local(self) -> bool:
-        """Kiểm tra xem client đang chạy ở Local hay Cloud."""
-        pass
-
-    @property
-    @abstractmethod
-    def model(self) -> str:
-        """Tên mô hình LLM đang sử dụng."""
-        pass
-
-    @property
-    @abstractmethod
-    def last_usage_metadata(self) -> dict[str, int] | None:
-        """Lấy token usage metadata từ lượt gọi gần nhất."""
-        pass
-
-    @last_usage_metadata.setter
-    @abstractmethod
-    def last_usage_metadata(self, value: dict[str, int] | None) -> None:
-        """Gán token usage metadata."""
-        pass
+    use_local: bool
+    model: str
+    last_usage_metadata: dict[str, int] | None = None
 
     @abstractmethod
     def send_message(self, message: str, history: "ChatHistory | None" = None) -> str:

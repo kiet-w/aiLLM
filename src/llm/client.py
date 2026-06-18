@@ -20,44 +20,31 @@ class LLMClient(BaseLLMClient):
             from src.llm.local.openai_compatible import LocalLLMConnector
             import os
             
-            self._use_local = use_local if use_local is not None else (os.getenv("USE_LOCAL_LLM", "true").lower() == "true")
+            self.use_local = use_local if use_local is not None else (os.getenv("USE_LOCAL_LLM", "true").lower() == "true")
             self.local_base = local_base or os.getenv("LOCAL_API_BASE") or "http://localhost:11434/v1"
             self.api_key = api_key or os.getenv("GEMINI_API_KEY")
             
-            if self._use_local:
-                self._model = model or os.getenv("LOCAL_MODEL") or "llama3.2:3b"
+            if self.use_local:
+                self.model = model or os.getenv("LOCAL_MODEL") or "llama3.2:3b"
                 self.connector: BaseLLMClient = LocalLLMConnector(
                     local_base=self.local_base,
-                    model=self._model,
+                    model=self.model,
                     api_key=os.getenv("LOCAL_API_KEY") or "local"
                 )
             else:
-                self._model = model or os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
+                self.model = model or os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
                 self.connector = GeminiCloudConnector(
                     api_key=self.api_key,
-                    model=self._model
+                    model=self.model
                 )
         else:
             # Cấu hình mặc định sử dụng Factory
             self.connector = create_llm_client()
+            self.use_local = self.connector.use_local
+            self.model = self.connector.model
             
+        self.last_usage_metadata = self.connector.last_usage_metadata
         logger.info(f"✅ LLM Client initialized: {self.connector.__class__.__name__}")
-
-    @property
-    def use_local(self) -> bool:
-        return self.connector.use_local
-
-    @property
-    def model(self) -> str:
-        return self.connector.model
-
-    @property
-    def last_usage_metadata(self) -> dict[str, int] | None:
-        return self.connector.last_usage_metadata
-
-    @last_usage_metadata.setter
-    def last_usage_metadata(self, value: dict[str, int] | None) -> None:
-        self.connector.last_usage_metadata = value
 
     @property
     def client(self) -> Any:
@@ -79,7 +66,9 @@ class LLMClient(BaseLLMClient):
         """Gửi tin nhắn đồng bộ."""
         if history:
             history.add_user_message(message)
-        return self.connector.send_message(message, history)
+        result = self.connector.send_message(message, history)
+        self.last_usage_metadata = self.connector.last_usage_metadata
+        return result
 
     async def stream_chat_async(self, message: str, history: "ChatHistory | None" = None) -> AsyncGenerator[str, None]:
         """Streaming async (main method dùng trong chat loop)."""
@@ -87,10 +76,12 @@ class LLMClient(BaseLLMClient):
             history.add_user_message(message)
         async for chunk in self.connector.stream_chat_async(message, history):
             yield chunk
+        self.last_usage_metadata = self.connector.last_usage_metadata
 
     def switch_model(self, model_name: str) -> None:
         """Hỗ trợ đổi model động."""
         logger.info(f"Switch model to: {model_name}")
+        # Đồng bộ model nếu cần thiết sau này
 
 # Tương thích ngược với tên cũ GeminiClient
 GeminiClient = LLMClient

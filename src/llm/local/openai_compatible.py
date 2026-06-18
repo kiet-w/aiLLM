@@ -23,26 +23,11 @@ class LocalLLMConnector(BaseLLMClient):
 
     def __init__(self, local_base: str, model: str, api_key: str = "local") -> None:
         self.local_base = local_base.rstrip("/")
-        self._model = model
+        self.use_local = True
+        self.model = model
         self.api_key = api_key
         self.local_client: Any = self._create_client()
-        self._last_usage_metadata: dict[str, int] | None = None
-
-    @property
-    def use_local(self) -> bool:
-        return True
-
-    @property
-    def model(self) -> str:
-        return self._model
-
-    @property
-    def last_usage_metadata(self) -> dict[str, int] | None:
-        return self._last_usage_metadata
-
-    @last_usage_metadata.setter
-    def last_usage_metadata(self, value: dict[str, int] | None) -> None:
-        self._last_usage_metadata = value
+        self.last_usage_metadata: dict[str, int] | None = None
 
     def _create_client(self) -> Any:
         if not OpenAI:

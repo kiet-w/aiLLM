@@ -202,8 +202,8 @@ async for chunk in stream_chat(user_msg, history, client):
 #### 4.3.1. `async with httpx.AsyncClient() as client:` — Mở kết nối TCP/TLS
 
 **Vị trí trong code:**
-- [gemini_cloud.py:L75](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L75)
-- [local_llm.py:L101](file:///home/baudui/Downloads/llm/src/llm/local_llm.py#L101)
+- [cloud/gemini.py:L75](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py#L75)
+- [local/openai_compatible.py:L101](file:///home/baudui/Downloads/llm/src/llm/local/openai_compatible.py#L101)
 
 ```python
 async with httpx.AsyncClient() as client:
@@ -222,8 +222,8 @@ async with httpx.AsyncClient() as client:
 #### 4.3.2. `async for line in response.aiter_lines():` — Đợi từng dòng SSE
 
 **Vị trí trong code:**
-- [gemini_cloud.py:L82](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L82)
-- [local_llm.py:L108](file:///home/baudui/Downloads/llm/src/llm/local_llm.py#L108)
+- [cloud/gemini.py:L82](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py#L82)
+- [local/openai_compatible.py:L108](file:///home/baudui/Downloads/llm/src/llm/local/openai_compatible.py#L108)
 
 ```python
 async for line in response.aiter_lines():
@@ -285,8 +285,8 @@ for word in mock_reply.split():
 #### 4.3.4. `await response.aread()` — Đọc body lỗi HTTP
 
 **Vị trí trong code:**
-- [gemini_cloud.py:L78](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L78)
-- [local_llm.py:L104](file:///home/baudui/Downloads/llm/src/llm/local_llm.py#L104)
+- [cloud/gemini.py:L78](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py#L78)
+- [local/openai_compatible.py:L104](file:///home/baudui/Downloads/llm/src/llm/local/openai_compatible.py#L104)
 
 ```python
 if response.status_code != 200:
@@ -646,5 +646,5 @@ Khi nhấn `Ctrl+C`:
 | **ThreadPoolExecutor** | Nhóm Worker Threads xử lý hàm blocking | Quản lý bởi `asyncio` (mặc định) |
 | **Side Thread** | Luồng phụ chạy hàm `input()` blocking qua `ainput()` | [main_loop.py:L30](file:///home/baudui/Downloads/llm/src/cli/main_loop.py#L30) |
 | **`ainput()` (bọc `asyncio.to_thread()`)** | Cầu nối giữa mã blocking và Event Loop | [helpers.py:L5](file:///home/baudui/Downloads/llm/src/utils/helpers.py#L5), gọi từ [main_loop.py:L30](file:///home/baudui/Downloads/llm/src/cli/main_loop.py#L30), [initialize.py:L9](file:///home/baudui/Downloads/llm/src/llm/initialize.py#L9) |
-| **`httpx.AsyncClient`** | Kết nối mạng non-blocking, tích hợp Event Loop | [gemini_cloud.py:L75](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L75) |
-| **SSE Stream** | Giao thức nhận token realtime từ API | [gemini_cloud.py:L82](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L82) |
+| **`httpx.AsyncClient`** | Kết nối mạng non-blocking, tích hợp Event Loop | [cloud/gemini.py:L75](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py#L75) |
+| **SSE Stream** | Giao thức nhận token realtime từ API | [cloud/gemini.py:L82](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py#L82) |

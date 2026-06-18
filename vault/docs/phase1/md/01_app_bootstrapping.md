@@ -36,9 +36,9 @@ Giai đoạn khởi động (Bootstrapping) thiết lập môi trường chạy 
 
 ### Điểm lắp ráp Client: [initialize.py](file:///home/baudui/Downloads/llm/src/llm/initialize.py)
 * Đọc các biến cấu hình từ [src/utils/config.py](file:///home/baudui/Downloads/llm/src/utils/config.py): `USE_LOCAL_LLM`, `GEMINI_API_KEY`, `LOCAL_API_BASE`, `LOCAL_MODEL`, `GEMINI_MODEL`.
-* **Nhánh Local LLM (`USE_LOCAL_LLM = True`)**: Khởi tạo `GeminiClient(model=LOCAL_MODEL, use_local=True, local_base=LOCAL_API_BASE)`.
+* **Nhánh Local LLM (`USE_LOCAL_LLM = True`)**: Khởi tạo `LLMClient(model=LOCAL_MODEL, use_local=True, local_base=LOCAL_API_BASE)`.
 * **Nhánh Cloud Gemini (`USE_LOCAL_LLM = False`)**: 
-  * Nếu tìm thấy `GEMINI_API_KEY` trong `.env`: Khởi tạo `GeminiClient` với API Key tương ứng.
+  * Nếu tìm thấy `GEMINI_API_KEY` trong `.env`: Khởi tạo `LLMClient` với API Key tương ứng.
   * Nếu **không tìm thấy API Key**: Gọi hàm `prompt_backup_key()` để hỏi khóa API Key trực tiếp từ người dùng terminal qua helper phi chặn:
     ```python
     user_key = await ainput("👉 Nhập API Key của bạn (hoặc nhấn Enter để dùng Mock Mode): ")

@@ -66,7 +66,7 @@
 
   <!-- Description -->
   <text x="92" y="160" class="txt">Đợi người dùng gõ bàn phím</text>
-  <text x="92" y="180" class="mono">📍 main_async.py:L25, initialize_client.py:L17</text>
+  <text x="92" y="180" class="mono">📍 main_loop.py:L25, initialize.py:L17</text>
 
   <!-- Info Card -->
   <rect x="620" y="96" width="420" height="130" class="warn" filter="url(#shadow)"/>
@@ -101,7 +101,7 @@
 
   <!-- Description -->
   <text x="92" y="315" class="txt">Đợi khởi tạo client</text>
-  <text x="92" y="335" class="mono">📍 main_async.py:L13</text>
+  <text x="92" y="335" class="mono">📍 main_loop.py:L13</text>
 
   <!-- Info Card -->
   <rect x="620" y="251" width="420" height="100" class="warn" filter="url(#shadow)"/>
@@ -136,7 +136,7 @@
 
   <!-- Description -->
   <text x="92" y="460" class="txt">Đợi từng token từ API</text>
-  <text x="92" y="480" class="mono">📍 main_async.py:L39</text>
+  <text x="92" y="480" class="mono">📍 main_loop.py:L39</text>
   <text x="92" y="500" class="small" fill="#64748b" font-style="italic">async for = vòng lặp gọi await liên tục trên async generator</text>
 
   <!-- Sub-await Panel -->

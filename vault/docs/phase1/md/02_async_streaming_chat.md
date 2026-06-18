@@ -26,7 +26,7 @@ Sơ đồ chi tiết cho từng nhánh kết nối:
    * Hàm `stream_chat()` từ [src/llm/client.py](file:///home/baudui/Downloads/llm/src/llm/client.py) gọi `client.stream_chat_async("Gravity", history)`.
    * Ghi nhận tin nhắn của người dùng vào lịch sử bằng `history.add_user_message("Gravity")`.
 3. **Format payload**:
-   * Phương thức `stream_chat_async()` inline trong [src/llm/gemini_cloud.py](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py) gọi `history.get_gemini_messages()` để lấy lịch sử đã được định dạng lại theo cấu trúc JSON của Gemini API:
+   * Phương thức `stream_chat_async()` inline trong [src/llm/cloud/gemini.py](file:///home/baudui/Downloads/llm/src/llm/cloud/gemini.py) gọi `history.get_gemini_messages()` để lấy lịch sử đã được định dạng lại theo cấu trúc JSON của Gemini API:
      ```json
      {
        "role": "user" | "model",
@@ -62,7 +62,7 @@ Sơ đồ chi tiết cho từng nhánh kết nối:
 ### B. Chi tiết Luồng dữ liệu mạng (HTTP REST - Ollama/vLLM)
 1. **User input & History**: Tương tự như Cloud Gemini, hệ thống ghi nhận tin nhắn của người dùng vào `ChatHistory` ([src/core/memory.py](file:///home/baudui/Downloads/llm/src/core/memory.py)).
 2. **Format payload**:
-   * Phương thức `stream_chat_async()` inline trong [src/llm/local_llm.py](file:///home/baudui/Downloads/llm/src/llm/local_llm.py) gọi `history.get_openai_messages()` để nhận định dạng chuẩn OpenAI chat format:
+   * Phương thức `stream_chat_async()` inline trong [src/llm/local/openai_compatible.py](file:///home/baudui/Downloads/llm/src/llm/local/openai_compatible.py) gọi `history.get_openai_messages()` để nhận định dạng chuẩn OpenAI chat format:
      ```json
      [
        {"role": "user" | "assistant", "content": "nội dung"}
@@ -90,5 +90,5 @@ Sơ đồ chi tiết cho từng nhánh kết nối:
 ---
 
 ## 2.3. Mẫu thiết kế & Kỹ thuật
-* **Strategy Pattern (Mẫu chiến lược)**: Lớp `GeminiClient` (trong [src/llm/client.py](file:///home/baudui/Downloads/llm/src/llm/client.py)) hoạt động như một bộ điều khiển chiến lược. Lớp này chứa một con trỏ `self.connector` thuộc kiểu `LocalLLMConnector` hoặc `GeminiCloudConnector`. Cả hai connector này đều cài đặt phương thức `stream_chat_async(message, history)` inline trong class nhưng giao tiếp với các giao thức mạng khác nhau hoàn toàn.
+* **Strategy Pattern (Mẫu chiến lược)**: Lớp `LLMClient` (trong [src/llm/client.py](file:///home/baudui/Downloads/llm/src/llm/client.py)) hoạt động như một bộ điều khiển chiến lược. Lớp này chứa một con trỏ `self.connector` thuộc kiểu `LocalLLMConnector` hoặc `GeminiCloudConnector`. Cả hai connector này đều cài đặt phương thức `stream_chat_async(message, history)` inline trong class nhưng giao tiếp với các giao thức mạng khác nhau hoàn toàn.
 * **Async Generators (Bộ sinh bất đồng bộ)**: Sử dụng cú pháp `async def` kết hợp với `yield` cho phép dữ liệu truyền tải theo dạng ống dẫn (pipeline), in ra màn hình console ngay lập tức khi nhận được các byte dữ liệu đầu tiên từ socket kết nối mà không cần chờ toàn bộ câu trả lời hoàn thành.

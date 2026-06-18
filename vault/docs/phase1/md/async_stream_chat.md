@@ -21,9 +21,9 @@ Tài liệu này giải thích chi tiết toàn bộ thiết kế, kiến trúc 
 Hệ thống được thiết kế theo mô hình **Bất đồng bộ - Không chặn (Asynchronous - Non-blocking)** dựa trên `asyncio` và `httpx`, phân tách thành các mô-đun đơn lẻ để đảm bảo tính dễ bảo trì và khả năng mở rộng:
 
 1. **CLI Presentation Layer (`src/cli/main_loop.py`)**: Điều phối giao diện dòng lệnh bất đồng bộ, sử dụng `ainput()` từ `src/utils/helpers.py` (bọc quanh `asyncio.to_thread(input, ...)`) để nhận input từ bàn phím không chặn, in trực tiếp kết quả stream từng token lên terminal.
-2. **LLM Client Orchestrator (`src/llm/client.py`)**: Bộ điều phối chính. Chứa lớp `GeminiClient` và hàm `stream_chat()` độc lập. Nó nhận dạng cấu hình môi trường, khởi tạo Connector tương ứng và định tuyến (router) yêu cầu gọi API, giữ nguyên tính tương thích ngược.
-3. **Gemini Cloud Connector (`src/llm/gemini_cloud.py`)**: Connector chuyên biệt xử lý kết nối Google Gemini Cloud API (cả Sync và Async Stream). Toàn bộ lớp `GeminiCloudConnector` được định nghĩa inline trong một file duy nhất.
-4. **Local LLM Connector (`src/llm/local_llm.py`)**: Connector chuyên biệt xử lý kết nối Local LLM (qua OpenAI SDK hoặc qua HTTP requests fallback). Toàn bộ lớp `LocalLLMConnector` được định nghĩa inline trong một file duy nhất.
+2. **LLM Client Orchestrator (`src/llm/client.py`)**: Bộ điều phối chính. Chứa lớp `LLMClient` và hàm `stream_chat()` độc lập. Nó nhận dạng cấu hình môi trường, khởi tạo Connector tương ứng và định tuyến (router) yêu cầu gọi API, giữ nguyên tính tương thích ngược.
+3. **Gemini Cloud Connector (`src/llm/cloud/gemini.py`)**: Connector chuyên biệt xử lý kết nối Google Gemini Cloud API (cả Sync và Async Stream). Toàn bộ lớp `GeminiCloudConnector` được định nghĩa inline trong một file duy nhất.
+4. **Local LLM Connector (`src/llm/local/openai_compatible.py`)**: Connector chuyên biệt xử lý kết nối Local LLM (qua OpenAI SDK hoặc qua HTTP requests fallback). Toàn bộ lớp `LocalLLMConnector` được định nghĩa inline trong một file duy nhất.
 5. **Token & Cost Helper (`src/utils/helpers.py`)**: Tiện ích độc lập đếm token bằng `tiktoken` (tích hợp calibrate) và tính chi phí cuộc gọi. Các hàm `count_tokens_tiktoken()`, `calculate_cost()` và `ainput()` đều nằm chung trong một file duy nhất.
 6. **RAM & Disk Memory Layer (`src/core/memory.py`)**: Quản lý lịch sử hội thoại dạng lưu trữ RAM kết hợp đồng bộ lưu trữ tệp JSON (`chat_history.json`), làm trung gian chuyển đổi định dạng tin nhắn cho các API.
 7. **Validation/Benchmark Suite (`benchmark.py`)**: Kịch bản kiểm thử đo lường tự động kiểm soát hiệu năng, độ trễ và độ chính xác.
@@ -47,7 +47,7 @@ Hệ thống được thiết kế theo mô hình **Bất đồng bộ - Không 
             ┌───────────────────────┴───────────────────────┐
             ▼ (use_local = False)                           ▼ (use_local = True)
  ┌───────────────────────────┐                  ┌──────────────────────────┐
-  │src/llm/gemini_cloud.py    │                  │src/llm/local_llm.py      │
+  │src/llm/cloud/gemini.py    │                  │src/llm/local/openai_compatible.py      │
   │(GeminiCloudConnector)     │                  │(LocalLLMConnector)       │
   └──────────┬────────────────┘                  └──────────┬───────────────┘
              │                                              │
@@ -82,20 +82,20 @@ Hệ thống được thiết kế theo mô hình **Bất đồng bộ - Không 
 * **`ainput(prompt)`** (inline trong `src/utils/helpers.py`):
   - Hàm async bọc quanh `asyncio.to_thread(input, prompt)` để đọc input phi chặn từ bàn phím.
 
-### 3.2. Connector Cloud `src/llm/gemini_cloud.py`
+### 3.2. Connector Cloud `src/llm/cloud/gemini.py`
 * **`GeminiCloudConnector`** (toàn bộ class inline trong một file duy nhất):
   - **`__init__`**: Lưu model và API key, khởi tạo Google GenAI Client nếu có key hợp lệ.
   - **`send_message`**: Gửi tin nhắn đồng bộ, cập nhật lịch sử.
   - **`stream_chat_async`**: Mở luồng kết nối SSE (`alt=sse`) bất đồng bộ bằng `httpx.AsyncClient`, trích xuất chunk văn bản từ `candidates[0]['content']['parts'][0]['text']`, đồng thời cập nhật `usageMetadata` ở chunk cuối.
 
-### 3.3. Connector Local `src/llm/local_llm.py`
+### 3.3. Connector Local `src/llm/local/openai_compatible.py`
 * **`LocalLLMConnector`** (toàn bộ class inline trong một file duy nhất):
   - **`__init__`**: Lưu cấu hình local base, model và api_key, khởi tạo OpenAI Client nếu SDK có sẵn.
   - **`send_message`**: Gửi tin nhắn đồng bộ (ưu tiên OpenAI SDK, fallback sang HTTP requests).
   - **`stream_chat_async`**: Sử dụng `httpx` gửi POST request kèm `"stream": True` và `"stream_options": {"include_usage": True}` để stream và thu thập token usage thô từ Ollama / vLLM.
 
 ### 3.4. Orchestrator `src/llm/client.py`
-* **`GeminiClient`** (toàn bộ class và hàm độc lập inline trong một file duy nhất):
+* **`LLMClient`** (toàn bộ class và hàm độc lập inline trong một file duy nhất):
   - Class điều phối chính. Dựa trên cấu hình `use_local` để khởi tạo thực thể `GeminiCloudConnector` hoặc `LocalLLMConnector`.
   - Triển khai các properties `@property client` và `@property local_client` để ủy quyền truy cập.
   - Chuyển tiếp các cuộc gọi `send_message` và `stream_chat_async` cho connector đang hoạt động xử lý.
@@ -113,8 +113,8 @@ sequenceDiagram
     autonumber
     actor User
     participant CLI as src/cli/main_loop.py (CLI loop)
-    participant Client as src/llm/client.py (GeminiClient)
-    participant Conn as Connector (gemini_cloud.py / local_llm.py)
+    participant Client as src/llm/client.py (LLMClient)
+    participant Conn as Connector (cloud/gemini.py / local/openai_compatible.py)
     participant Hist as src/core/memory.py (ChatHistory)
     participant API as LLM API Server (Cloud/Local)
 
@@ -149,9 +149,9 @@ sequenceDiagram
 > [!NOTE]
 > Hướng dẫn thiết kế này giúp các agent lập trình thế hệ sau duy trì tính toàn vẹn hệ thống.
 
-* **Tránh Circular Imports**: Không cho phép `src/utils/helpers.py`, `src/llm/gemini_cloud.py`, `src/llm/local_llm.py` import ngược lại `src/llm/client.py`.
+* **Tránh Circular Imports**: Không cho phép `src/utils/helpers.py`, `src/llm/cloud/gemini.py`, `src/llm/local/openai_compatible.py` import ngược lại `src/llm/client.py`.
 * **Uỷ quyền qua Properties**: Khi truy cập trực tiếp các instance SDK cũ của client, sử dụng properties trên class điều phối để chuyển hướng kết nối an toàn.
-* **Tương thích Ngược**: Không bao giờ thay đổi chữ ký hàm của `GeminiClient` hoặc `stream_chat` để tránh làm hỏng các tệp entry points khác (`main.py`, `benchmark.py`, `test_chat.py`).
+* **Tương thích Ngược**: Không bao giờ thay đổi chữ ký hàm của `LLMClient` hoặc `stream_chat` để tránh làm hỏng các tệp entry points khác (`main.py`, `benchmark.py`, `test_chat.py`).
 
 ---
 

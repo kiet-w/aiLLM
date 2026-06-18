@@ -119,7 +119,7 @@
 
   <!-- Row 1 -->
   <rect x="55" y="517" width="430" height="32" fill="#f1f5f9"/>
-  <text x="75" y="538" font-size="13" fill="#334155" font-family="'Courier New', monospace">main_async.py:L25</text>
+  <text x="75" y="538" font-size="13" fill="#334155" font-family="'Courier New', monospace">main_loop.py:L25</text>
   <rect x="485" y="517" width="440" height="32" fill="#f1f5f9"/>
   <text x="505" y="538" font-size="13" fill="#334155" font-family="'Courier New', monospace">input("\n👤 Bạn: ")</text>
   <rect x="925" y="517" width="525" height="32" fill="#f1f5f9"/>
@@ -127,7 +127,7 @@
 
   <!-- Row 2 -->
   <rect x="55" y="549" width="430" height="32" fill="#ffffff"/>
-  <text x="75" y="570" font-size="13" fill="#334155" font-family="'Courier New', monospace">initialize_client.py:L17</text>
+  <text x="75" y="570" font-size="13" fill="#334155" font-family="'Courier New', monospace">initialize.py:L17</text>
   <rect x="485" y="549" width="440" height="32" fill="#ffffff"/>
   <text x="505" y="570" font-size="13" fill="#334155" font-family="'Courier New', monospace">input("👉 Nhập API Key...")</text>
   <rect x="925" y="549" width="525" height="32" fill="#ffffff"/>

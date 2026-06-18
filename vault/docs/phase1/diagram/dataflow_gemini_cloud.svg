@@ -53,7 +53,7 @@
     <!-- Block 2: executor main_async -->
     <g transform="translate(200, 120)">
       <rect width="500" height="55" class="box controller" />
-      <text x="250" y="25" class="txt" text-anchor="middle">src/agent/executor/main_async.py</text>
+      <text x="250" y="25" class="txt" text-anchor="middle">src/cli/main_loop.py</text>
       <text x="250" y="45" class="small" text-anchor="middle">Đọc tin bằng asyncio.to_thread(input) &amp; gọi stream_chat()</text>
     </g>
 
@@ -63,7 +63,7 @@
     <!-- Block 3: client.stream_chat_async -->
     <g transform="translate(200, 200)">
       <rect width="500" height="55" class="box controller" />
-      <text x="250" y="25" class="txt" text-anchor="middle">src/models/llm_client/stream_chat_async.py</text>
+      <text x="250" y="25" class="txt" text-anchor="middle">src/llm/client.py</text>
       <text x="250" y="45" class="small" text-anchor="middle">Client trực tiếp gọi history.add_user_message(message)</text>
     </g>
 
@@ -73,7 +73,7 @@
     <!-- Block 4: history.add_user_message -->
     <g transform="translate(250, 280)">
       <rect width="400" height="50" class="box dep" />
-      <text x="200" y="30" class="txt" text-anchor="middle">src/agent/memory/__init__.py</text>
+      <text x="200" y="30" class="txt" text-anchor="middle">src/core/memory.py</text>
       <text x="200" y="44" class="small" text-anchor="middle">add_user_message(): Ghi nhận tin nhắn User vào RAM</text>
     </g>
 
@@ -83,9 +83,9 @@
     <!-- Block 5: connector.stream_chat_async -->
     <g transform="translate(150, 355)">
       <rect width="600" height="85" class="box dep" />
-      <text x="300" y="25" class="txt" text-anchor="middle">src/models/gemini_cloud/stream_chat_async.py</text>
+      <text x="300" y="25" class="txt" text-anchor="middle">src/llm/cloud/gemini.py</text>
       <text x="300" y="48" class="small" text-anchor="middle">1. Định dạng history sang cấu trúc API Google (role/parts)</text>
-      <text x="300" y="68" class="small" text-anchor="middle">2. Thiết lập kết nối: httpx.AsyncClient().stream("POST", url)</text>
+      <text x="300" y="68" class="small" text-anchor="middle">2. Thiết lập kết nối: client.aio.models.generate_content_stream()</text>
     </g>
 
     <!-- Arrow down -->
@@ -139,7 +139,7 @@
     <!-- Block 8: add_model_message -->
     <g transform="translate(250, 825)">
       <rect width="400" height="50" class="box dep" />
-      <text x="200" y="30" class="txt" text-anchor="middle">src/agent/memory/__init__.py</text>
+      <text x="200" y="30" class="txt" text-anchor="middle">src/core/memory.py</text>
       <text x="200" y="44" class="small" text-anchor="middle">add_model_message(): Lưu phản hồi vào RAM history</text>
     </g>
 
@@ -159,7 +159,7 @@
     <!-- Block 10: save_to_file -->
     <g transform="translate(250, 980)">
       <rect width="400" height="50" class="box dep" />
-      <text x="200" y="30" class="txt" text-anchor="middle">src/agent/executor/main_async.py</text>
+      <text x="200" y="30" class="txt" text-anchor="middle">src/cli/main_loop.py</text>
       <text x="200" y="44" class="small" text-anchor="middle">Lưu lịch sử qua history.save_to_file("chat_history.json")</text>
     </g>
   </g>

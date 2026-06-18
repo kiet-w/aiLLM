@@ -98,7 +98,7 @@
 
   <!-- Code reference box -->
   <rect x="65" y="576" width="636" height="78" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"/>
-  <text x="85" y="598" font-weight="700" font-size="13" fill="#334155">📄 main_async.py</text>
+  <text x="85" y="598" font-weight="700" font-size="13" fill="#334155">📄 main_loop.py</text>
   <text x="85" y="616" font-family="'Courier New',monospace" font-size="12" fill="#475569">if user_msg.lower() in ['exit', 'quit']:</text>
   <text x="85" y="632" font-family="'Courier New',monospace" font-size="12" fill="#475569">    print("👋 Tạm biệt và hẹn gặp lại!")</text>
   <text x="85" y="648" font-family="'Courier New',monospace" font-size="12" fill="#475569">    break</text>
@@ -150,7 +150,7 @@
   <!-- Step: except catches -->
   <rect x="790" y="498" width="300" height="58" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
   <text x="940" y="521" text-anchor="middle" font-weight="700" font-size="14" fill="#15803d">except KeyboardInterrupt bắt</text>
-  <text x="940" y="541" text-anchor="middle" font-family="'Courier New',monospace" font-size="11" fill="#166534">main_async.py:L48 hoặc main.py:L12</text>
+  <text x="940" y="541" text-anchor="middle" font-family="'Courier New',monospace" font-size="11" fill="#166534">main_loop.py:L48 hoặc main.py:L12</text>
 
   <!-- Arrow -->
   <line x1="940" y1="556" x2="940" y2="576" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow-green)"/>

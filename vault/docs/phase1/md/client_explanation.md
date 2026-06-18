@@ -3,31 +3,31 @@ date: 2026-06-17
 type: explanation
 tags: [documentation, explanation, phase1]
 ai-first: true
-description: "Giải thích chi tiết lớp GeminiClient và Strategy Pattern"
+description: "Giải thích chi tiết lớp LLMClient và Strategy Pattern"
 ---
 ## For future Claude
-This note is a technical explanation of the GeminiClient and strategy pattern in the LLM project. It provides architectural details and sequential execution flows for downstream retrieval.
+This note is a technical explanation of the LLMClient and strategy pattern in the LLM project. It provides architectural details and sequential execution flows for downstream retrieval.
 
 # Tài Liệu Giải Thích Chi Tiết: `src/llm/client.py` (LLM Orchestrator)
 
-Tài liệu này phân tích chi tiết cấu trúc, dependencies, luồng hoạt động và mổ xẻ chi tiết các phương thức của lớp `GeminiClient` trong file [src/llm/client.py](file:///home/baudui/Downloads/llm/src/llm/client.py).
+Tài liệu này phân tích chi tiết cấu trúc, dependencies, luồng hoạt động và mổ xẻ chi tiết các phương thức của lớp `LLMClient` trong file [src/llm/client.py](file:///home/baudui/Downloads/llm/src/llm/client.py).
 
 ---
 
 ## 1. Tổng Quan Kiến Trúc & Vai Trò (Strategy Pattern)
 
-Lớp `GeminiClient` đóng vai trò là một **Orchestrator (Trình điều phối kết nối LLM)** sử dụng **Strategy Pattern (Mẫu chiến lược)**. Nhiệm vụ của nó là ẩn đi sự phức tạp của việc giao tiếp mạng, tự động nạp cấu hình và định tuyến các cuộc gọi sinh văn bản đến connector tương ứng:
-- **`GeminiCloudConnector`** (trong `src/llm/gemini_cloud.py`): Giao tiếp trực tiếp với Cloud Gemini API của Google.
-- **`LocalLLMConnector`** (trong `src/llm/local_llm.py`): Giao tiếp với Local LLM Server (tương thích OpenAI, ví dụ: Ollama/vLLM).
+Lớp `LLMClient` đóng vai trò là một **Orchestrator (Trình điều phối kết nối LLM)** sử dụng **Strategy Pattern (Mẫu chiến lược)**. Nhiệm vụ của nó là ẩn đi sự phức tạp của việc giao tiếp mạng, tự động nạp cấu hình và định tuyến các cuộc gọi sinh văn bản đến connector tương ứng:
+- **`GeminiCloudConnector`** (trong `src/llm/cloud/gemini.py`): Giao tiếp trực tiếp với Cloud Gemini API của Google.
+- **`LocalLLMConnector`** (trong `src/llm/local/openai_compatible.py`): Giao tiếp với Local LLM Server (tương thích OpenAI, ví dụ: Ollama/vLLM).
 
-Điều này giúp mã nguồn CLI chính hoặc kịch bản benchmark chỉ cần giao tiếp với duy nhất một giao diện thống nhất `GeminiClient` mà không cần quan tâm đến giao thức mạng bên dưới.
+Điều này giúp mã nguồn CLI chính hoặc kịch bản benchmark chỉ cần giao tiếp với duy nhất một giao diện thống nhất `LLMClient` mà không cần quan tâm đến giao thức mạng bên dưới.
 
 ---
 
 ## 2. Cấu trúc Module của `src/llm/client.py`
 
-Toàn bộ lớp `GeminiClient` và hàm `stream_chat()` được tập trung vào **một file duy nhất** `src/llm/client.py` (thiết kế Consolidated Inline). Tất cả các phương thức, properties, và logic điều phối đều được định nghĩa trực tiếp inline trong file này:
-- **Lớp `GeminiClient`**: Constructor `__init__`, `send_message()`, `stream_chat_async()`, cùng các `@property` (`client`, `local_client`, `last_usage_metadata`).
+Toàn bộ lớp `LLMClient` và hàm `stream_chat()` được tập trung vào **một file duy nhất** `src/llm/client.py` (thiết kế Consolidated Inline). Tất cả các phương thức, properties, và logic điều phối đều được định nghĩa trực tiếp inline trong file này:
+- **Lớp `LLMClient`**: Constructor `__init__`, `send_message()`, `stream_chat_async()`, cùng các `@property` (`client`, `local_client`, `last_usage_metadata`).
 - **Hàm `stream_chat()`**: Hàm top-level độc lập nằm bên ngoài class, hỗ trợ gọi trực tiếp không cần khởi tạo client thủ công.
 
 Thiết kế này loại bỏ hoàn toàn pattern phân tách từng method ra file riêng (trước đây: `send_message.py`, `stream_chat_async.py`, `stream_chat.py`, `client_prop.py`, v.v.), giúp code gọn gàng, dễ đọc và dễ bảo trì hơn.
@@ -65,16 +65,16 @@ async def stream_chat_async(self, message: str, history: Any = None):
 
 ### 3.4. Hàm độc lập `stream_chat` (inline ở module-level)
 ```python
-async def stream_chat(message: str, history: Any = None, client: GeminiClient | None = None):
+async def stream_chat(message: str, history: Any = None, client: LLMClient | None = None):
 ```
 - **Mục đích**: Hàm độc lập giúp người dùng bên ngoài stream trực tiếp không cần khởi tạo client thủ công.
-- **Khởi tạo tự động**: Nếu `client is None`, tự động import cấu hình từ `src/utils/config.py` và khởi tạo một `GeminiClient` mặc định, sau đó yield từng chunk từ `client.stream_chat_async()`.
+- **Khởi tạo tự động**: Nếu `client is None`, tự động import cấu hình từ `src/utils/config.py` và khởi tạo một `LLMClient` mặc định, sau đó yield từng chunk từ `client.stream_chat_async()`.
 
 ---
 
 ## 4. Quản lý Properties & Tương thích ngược
 
-Để đảm bảo các bộ kiểm thử unit test cũ không bị hỏng khi thay đổi cấu trúc bên trong của `GeminiClient`, các thuộc tính cũ được định nghĩa lại dưới dạng `@property` inline trong class:
+Để đảm bảo các bộ kiểm thử unit test cũ không bị hỏng khi thay đổi cấu trúc bên trong của `LLMClient`, các thuộc tính cũ được định nghĩa lại dưới dạng `@property` inline trong class:
 - **`self.client`**: Trả về Google GenAI SDK client thực tế nếu chạy Cloud (ủy quyền đến `self.connector.client`).
 - **`self.local_client`**: Trả về OpenAI SDK client thực tế nếu chạy Local (ủy quyền đến `self.connector.local_client`).
 - **`self.last_usage_metadata`**: Trả về `last_usage_metadata` thực tế từ connector đang chạy thông qua getter/setter `@property` inline.
@@ -82,4 +82,4 @@ async def stream_chat(message: str, history: Any = None, client: GeminiClient | 
 ---
 
 ## 5. Kết Luận
-Thiết kế Strategy Pattern kết hợp consolidation toàn bộ code vào một file duy nhất giúp lớp `GeminiClient` hoạt động như một Composition Root sạch sẽ, dễ mở rộng, tối ưu hoá hiệu năng nạp cấu hình và đảm bảo khả năng tương thích ngược hoàn hảo trong Phase 1.
+Thiết kế Strategy Pattern kết hợp consolidation toàn bộ code vào một file duy nhất giúp lớp `LLMClient` hoạt động như một Composition Root sạch sẽ, dễ mở rộng, tối ưu hoá hiệu năng nạp cấu hình và đảm bảo khả năng tương thích ngược hoàn hảo trong Phase 1.

@@ -60,7 +60,7 @@
     <!-- Arrow down -->
     <path d="M 450 195 L 450 225" class="arrow" />
 
-    <!-- Block 3: main_async.py print_banner -->
+    <!-- Block 3: main_loop.py print_banner -->
     <g transform="translate(250, 225)">
       <rect width="400" height="55" class="box controller" />
       <text x="200" y="25" class="txt" text-anchor="middle">main_async() trong executor package</text>
@@ -74,7 +74,7 @@
     <g transform="translate(200, 310)">
       <rect width="500" height="70" class="box dep" />
       <text x="250" y="25" class="txt" text-anchor="middle">initialize_client()</text>
-      <text x="250" y="45" class="small" text-anchor="middle">Đọc cấu hình từ config -> Khởi tạo GeminiClient</text>
+      <text x="250" y="45" class="small" text-anchor="middle">Đọc cấu hình từ config -> Khởi tạo LLMClient</text>
       <text x="250" y="60" class="mono" text-anchor="middle">USE_LOCAL_LLM (True/False)</text>
     </g>
 

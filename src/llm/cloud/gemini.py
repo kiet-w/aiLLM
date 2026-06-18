@@ -13,31 +13,16 @@ class GeminiCloudConnector(BaseLLMClient):
     """
     def __init__(self, api_key: str | None, model: str = "gemini-2.5-flash") -> None:
         self.api_key = api_key
-        self._model = model
+        self.use_local = False
+        self.model = model
         self.client: genai.Client | None = None
-        self._last_usage_metadata: dict[str, int] | None = None
+        self.last_usage_metadata: dict[str, int] | None = None
 
         if self.api_key and self.api_key != "your_api_key_here":
             try:
                 self.client = genai.Client(api_key=self.api_key)
             except Exception as e:
                 logger.error(f"Lỗi khi khởi tạo Google GenAI Client: {e}")
-
-    @property
-    def use_local(self) -> bool:
-        return False
-
-    @property
-    def model(self) -> str:
-        return self._model
-
-    @property
-    def last_usage_metadata(self) -> dict[str, int] | None:
-        return self._last_usage_metadata
-
-    @last_usage_metadata.setter
-    def last_usage_metadata(self, value: dict[str, int] | None) -> None:
-        self._last_usage_metadata = value
 
     def send_message(self, message: str, history: "ChatHistory | None" = None) -> str:
         """Gửi tin nhắn đồng bộ (không streaming)."""

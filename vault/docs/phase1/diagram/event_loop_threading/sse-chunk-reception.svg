@@ -132,7 +132,7 @@
   <circle cx="222" cy="765" r="16" fill="#16a34a"/>
   <text class="step-num" x="222" y="771" text-anchor="middle">7</text>
   <text class="txt" x="248" y="759" fill="#1e293b">Yield trả chunk về async for</text>
-  <text class="small" x="248" y="778">main_async.py nhận chunk từ async generator</text>
+  <text class="small" x="248" y="778">main_loop.py nhận chunk từ async generator</text>
 
   <!-- Arrow 7→8 -->
   <line class="arrow" x1="540" y1="795" x2="540" y2="813"/>
@@ -177,8 +177,8 @@
   <!-- Location -->
   <line x1="1130" y1="140" x2="1450" y2="140" stroke="#e2e8f0" stroke-width="1"/>
   <text class="info-key" x="1140" y="165">📍 Vị trí code:</text>
-  <text class="mono" x="1155" y="185" style="font-size:12px;">gemini_cloud/stream_chat_async.py:L40</text>
-  <text class="mono" x="1155" y="203" style="font-size:12px;">local_llm/stream_chat_async.py:L37</text>
+  <text class="mono" x="1155" y="185" style="font-size:12px;">cloud/gemini.py:L40</text>
+  <text class="mono" x="1155" y="203" style="font-size:12px;">local/openai_compatible.py:L37</text>
 
   <!-- Waiting for -->
   <line x1="1130" y1="218" x2="1450" y2="218" stroke="#e2e8f0" stroke-width="1"/>

@@ -23,16 +23,18 @@ CLI User Input
   main.py          ← Nhận đầu vào CLI, quản lý vòng lặp bất đồng bộ và in kết quả
      │ (stream_chat)
      ▼
-src/llm/client.py    ← Orchestrator chính, nhận dạng cấu hình và định tuyến cuộc gọi
+src/llm/client.py    ← Orchestrator chính (LLMClient / GeminiClient alias), định tuyến cuộc gọi
      │
-     ├─► src/llm/gemini_cloud.py ← Connector độc lập gọi Cloud Gemini API (Sync/Stream)
-     ├─► src/llm/local_llm.py    ← Connector độc lập gọi Local LLM Server (Sync/Stream)
+     ├─► src/llm/base.py         ← Abstract Base Class (BaseLLMClient)
+     ├─► src/llm/factory.py      ← Factory Pattern khởi tạo Client
+     ├─► src/llm/cloud/gemini.py ← Connector độc lập gọi Cloud Gemini API (Sync/Stream)
+     ├─► src/llm/local/openai_compatible.py ← Connector độc lập gọi Local LLM Server (Sync/Stream)
      └─► src/utils/helpers.py    ← Tiện ích đếm token, tính chi phí và ainput() phi chặn
 ```
 
 **Tại sao tách các layer?**
-* **Tách biệt kết nối mô hình**: Bằng việc tách các connector `gemini_cloud.py` và `local_llm.py` ra khỏi lớp điều phối chính `client.py`, chúng ta giảm thiểu sự phức tạp và loại bỏ nguy cơ lỗi import chéo. Nếu cấu trúc API của Google Gemini thay đổi, chúng ta chỉ cần cập nhật `gemini_cloud.py`, các file khác hoàn toàn không bị ảnh hưởng.
-* **Tái sử dụng tiện ích đếm token**: Bộ tiện ích `src/utils/helpers.py` được tách biệt hoàn toàn để cả `main.py` (CLI stats), `benchmark.py` (bộ đo lường), hay `client.py` đều có thể import độc lập mà không cần phải khởi tạo toàn bộ kết nối mạng của `GeminiClient`.
+* **Tách biệt kết nối mô hình**: Bằng việc tách các connector `cloud/gemini.py` và `local/openai_compatible.py` ra khỏi lớp điều phối chính `client.py`, chúng ta giảm thiểu sự phức tạp và loại bỏ nguy cơ lỗi import chéo. Nếu cấu trúc API của Google Gemini thay đổi, chúng ta chỉ cần cập nhật `cloud/gemini.py`, các file khác hoàn toàn không bị ảnh hưởng.
+* **Tái sử dụng tiện ích đếm token**: Bộ tiện ích `src/utils/helpers.py` được tách biệt hoàn toàn để cả `main.py` (CLI stats), `benchmark.py` (bộ đo lường), hay `client.py` đều có thể import độc lập mà không cần phải khởi tạo toàn bộ kết nối mạng của `LLMClient`.
 * **Bộ nhớ độc lập**: Lớp `ChatHistory` ([src/core/memory.py](file:///home/baudui/Downloads/llm/src/core/memory.py)) được giữ trên RAM làm kho lưu trữ hội thoại trung gian, hỗ trợ đọc/ghi file JSON, và tự động chuyển đổi định dạng tin nhắn riêng cho từng API. Phương thức `get_gemini_messages()` bọc nội dung thành `{"text": msg["content"]}` theo chuẩn Gemini API.
 
 ---
@@ -82,7 +84,7 @@ Lỗi có thể xảy ra:
 
 | Điểm tốt | Lý do |
 |----------|-------|
-| Tách Connector chuyên biệt | Phân rã thành gemini_cloud.py và local_llm.py riêng biệt, mỗi file chứa toàn bộ methods inline giúp mã nguồn cực kỳ gọn gàng, giảm chéo liên kết và tăng tính dễ bảo trì. |
+| Tách Connector chuyên biệt | Phân rã thành cloud/gemini.py và local/openai_compatible.py riêng biệt, mỗi file chứa toàn bộ methods inline giúp mã nguồn cực kỳ gọn gàng, giảm chéo liên kết và tăng tính dễ bảo trì. |
 | Stream không chặn (Non-blocking Stream) | Tích hợp httpx + asyncio giúp CLI Loop có thể nhận và hiển thị các token phản hồi theo thời gian thực mà không gây đóng băng giao diện. |
 | Đếm token Calibrate chính xác | Thuật toán hiệu chỉnh Calibrate giúp bộ đếm tiktoken đạt độ chính xác ~1.85% (lệch dưới 5%) so với usage thực tế của Llama 3 và Gemini. |
 | Khả năng chịu lỗi cao | Giữ nguyên mock mode khi thiếu API Key và fallback HTTP requests thô khi thiếu thư viện `openai`. |
@@ -172,7 +174,7 @@ Log sẽ hiện:
 ```typescript
 // Tại sao dùng pattern này?
 // → Giúp che giấu sự phức tạp của việc cấu hình nhiều Connector.
-// → main.py hoặc benchmark.py chỉ cần tương tác duy nhất với GeminiClient.
+// → main.py hoặc benchmark.py chỉ cần tương tác duy nhất với LLMClient.
 
 // Code ví dụ (src/llm/client.py):
 if self.use_local:
@@ -209,7 +211,7 @@ LOCAL_MODEL=           # Tên model Local đang cài trên máy (ví dụ: llama
 ## 9. Khi AI agent làm việc với module này
 
 **Trước khi thêm feature mới:**
-- Mọi logic giao tiếp trực tiếp mạng phải được đặt trong Connector tương ứng (`src/llm/gemini_cloud.py` hoặc `src/llm/local_llm.py`), tuyệt đối không viết thêm logic mạng trong `src/llm/client.py`.
+- Mọi logic giao tiếp trực tiếp mạng phải được đặt trong Connector tương ứng (`src/llm/cloud/gemini.py` hoặc `src/llm/local/openai_compatible.py`), tuyệt đối không viết thêm logic mạng trong `src/llm/client.py`.
 - Các helper tính toán độc lập phải được thêm vào `src/utils/helpers.py` để tránh làm phình các file connector.
 
 **Khi sửa các tệp tin:**
