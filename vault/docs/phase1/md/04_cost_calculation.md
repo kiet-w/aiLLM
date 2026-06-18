@@ -19,7 +19,7 @@ Sơ đồ chi tiết thuật toán tính chi phí nằm trong:
 ---
 
 ## 1. Vai trò Kiến trúc (Architectural Role)
-Hàm tiện ích [calculate_cost.py](file:///home/baudui/Downloads/llm/src/utils/helpers/calculate_cost.py) là một thành phần dịch vụ thuần túy (Pure Function) trong lớp **Utilities Layer**. Nó độc lập hoàn toàn với các kết nối mạng hay trạng thái hệ thống, chịu trách nhiệm chuyển đổi số lượng token sang giá trị chi phí tài chính (USD).
+Hàm tiện ích `calculate_cost()` được định nghĩa inline trong [src/utils/helpers.py](file:///home/baudui/Downloads/llm/src/utils/helpers.py), là một thành phần dịch vụ thuần túy (Pure Function) trong lớp **Utilities Layer**. Nó độc lập hoàn toàn với các kết nối mạng hay trạng thái hệ thống, chịu trách nhiệm chuyển đổi số lượng token sang giá trị chi phí tài chính (USD).
 
 ---
 
@@ -44,7 +44,7 @@ def calculate_cost(input_tokens: int, output_tokens: int, use_local: bool) -> fl
 ---
 
 ## 3. Ứng dụng trong CLI Stats
-Sau mỗi lượt trò chuyện thành công, hàm [print_turn_stats.py](file:///home/baudui/Downloads/llm/src/utils/cli_helper/print_turn_stats.py) sẽ lấy thông số token thực tế trả về từ API (hoặc đếm thủ công nếu chạy Local/Mock) và gọi hàm này để in ra dòng thông tin định dạng đẹp mắt trên Terminal:
+Sau mỗi lượt trò chuyện thành công, hàm `print_turn_stats()` trong [src/cli/terminal.py](file:///home/baudui/Downloads/llm/src/cli/terminal.py) sẽ lấy thông số token thực tế trả về từ API (hoặc đếm thủ công nếu chạy Local/Mock) và gọi hàm `calculate_cost()` từ [src/utils/helpers.py](file:///home/baudui/Downloads/llm/src/utils/helpers.py) để in ra dòng thông tin định dạng đẹp mắt trên Terminal:
 ```
 💵 Chi phí turn này: $0.000125 USD (hoặc $0.00 nếu chạy Local)
 ```

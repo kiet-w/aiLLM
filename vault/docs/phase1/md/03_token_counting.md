@@ -19,7 +19,7 @@ Sơ đồ chi tiết logic đếm token:
 ---
 
 ## 1. Vai trò Kiến trúc (Architectural Role)
-Hàm tiện ích [count_tokens_tiktoken.py](file:///home/baudui/Downloads/llm/src/utils/helpers/count_tokens_tiktoken.py) thuộc lớp **Utilities Layer**. Nó cung cấp khả năng đếm token ngoại tuyến (offline) thời gian thực cho hệ thống để ước tính chi phí trước khi gọi API, hoặc làm giải thuật đo lường dự phòng khi API không trả về thống kê token.
+Hàm tiện ích `count_tokens_tiktoken()` được định nghĩa inline trong [src/utils/helpers.py](file:///home/baudui/Downloads/llm/src/utils/helpers.py), thuộc lớp **Utilities Layer**. Nó cung cấp khả năng đếm token ngoại tuyến (offline) thời gian thực cho hệ thống để ước tính chi phí trước khi gọi API, hoặc làm giải thuật đo lường dự phòng khi API không trả về thống kê token.
 
 ---
 
@@ -45,7 +45,7 @@ Vì bộ mã hóa `cl100k_base` được tối ưu hóa cho GPT-4, từ vựng c
 
 ### Bước 3: Cơ chế Dự phòng (Fallback Mechanism)
 * Toàn bộ khối xử lý trên được đặt trong khối `try...except`.
-* Nếu thư viện `tiktoken` chưa được cài đặt, hoặc gặp lỗi trong quá trình chạy, hệ thống sẽ tự động chuyển sang chế độ dự phòng an toàn:
+* Nếu thư viện `tiktoken` gặp lỗi trong quá trình chạy, hệ thống sẽ tự động chuyển sang chế độ dự phòng an toàn:
   ```python
   return len(text.split())
   ```

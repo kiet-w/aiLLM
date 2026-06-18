@@ -1,8 +1,8 @@
-import sys
 import httpx
 import json
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, AsyncGenerator
 from src.utils.logger import logger
+from src.llm.base import BaseLLMClient
 
 try:
     from google import genai
@@ -11,17 +11,18 @@ except ImportError:
 
 if TYPE_CHECKING:
     from src.core.memory import ChatHistory
+    from google.genai import Client as GenAIClient
 
-class GeminiCloudConnector:
+class GeminiCloudConnector(BaseLLMClient):
     """
     Kết nối API Google Gemini Cloud chính thức.
     Hỗ trợ cả gửi tin nhắn đồng bộ và streaming bất đồng bộ.
     """
     def __init__(self, api_key: str | None, model: str) -> None:
         self.api_key: str | None = api_key
-        self.model: str = model
-        self.client: genai.Client | None = None
-        self.last_usage_metadata: dict[str, int] | None = None
+        self._model: str = model
+        self.client: "GenAIClient | None" = None
+        self._last_usage_metadata: dict[str, int] | None = None
         
         key = self.api_key
         if genai and key and key != "your_api_key_here":
@@ -29,6 +30,22 @@ class GeminiCloudConnector:
                 self.client = genai.Client(api_key=key)
             except Exception as e:
                 logger.error(f"Lỗi khi khởi tạo Google GenAI Client: {e}")
+
+    @property
+    def use_local(self) -> bool:
+        return False
+
+    @property
+    def model(self) -> str:
+        return self._model
+
+    @property
+    def last_usage_metadata(self) -> dict[str, int] | None:
+        return self._last_usage_metadata
+
+    @last_usage_metadata.setter
+    def last_usage_metadata(self, value: dict[str, int] | None) -> None:
+        self._last_usage_metadata = value
 
     def send_message(self, message: str, history: "ChatHistory | None" = None) -> str:
         """Gửi tin nhắn đồng bộ (blocking network call)."""
@@ -55,7 +72,7 @@ class GeminiCloudConnector:
             logger.error(f"Lỗi khi gọi API đồng bộ của Gemini Cloud: {e}")
             return f"Lỗi gọi Gemini Cloud API: {str(e)}"
 
-    async def stream_chat_async(self, message: str, history: "ChatHistory | None" = None):
+    async def stream_chat_async(self, message: str, history: "ChatHistory | None" = None) -> AsyncGenerator[str, None]:
         """Streaming bất đồng bộ qua giao thức HTTP Server-Sent Events (SSE)."""
         if not self.api_key:
             yield "Lỗi: Chưa cấu hình GEMINI_API_KEY."

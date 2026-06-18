@@ -2,7 +2,7 @@ from typing import TYPE_CHECKING, Any
 from src.utils.helpers import count_tokens_tiktoken, calculate_cost
 
 if TYPE_CHECKING:
-    from src.llm import GeminiClient
+    from src.llm import BaseLLMClient
     from src.core.memory import ChatHistory
 
 def print_banner() -> None:
@@ -11,7 +11,7 @@ def print_banner() -> None:
     print("   🚀 CHƯƠNG TRÌNH TRÒ CHUYỆN VỚI TRỢ LÝ ẢO LLM (STREAM & ASYNC) 🚀   ")
     print("=" * 60)
 
-def print_turn_stats(user_msg: str, response_text: str, history: "ChatHistory | None", client: "GeminiClient") -> None:
+def print_turn_stats(user_msg: str, response_text: str, history: "ChatHistory | None", client: "BaseLLMClient") -> None:
     """Tính toán và hiển thị thông số lượng tokens và chi phí ước tính của lượt chat."""
     # 1. Tính Input Tokens (Tính cả ngữ cảnh lịch sử trước đó nếu có)
     input_tokens = 0

@@ -1,9 +1,9 @@
-import sys
 import httpx
 import json
 import requests
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, AsyncGenerator
 from src.utils.logger import logger
+from src.llm.base import BaseLLMClient
 
 try:
     from openai import OpenAI
@@ -13,17 +13,17 @@ except ImportError:
 if TYPE_CHECKING:
     from src.core.memory import ChatHistory
 
-class LocalLLMConnector:
+class LocalLLMConnector(BaseLLMClient):
     """
     Kết nối server Local LLM cục bộ qua OpenAI Compatibility Endpoint.
     Hỗ trợ cả đồng bộ (OpenAI SDK / Requests) và bất đồng bộ (HTTPX stream).
     """
     def __init__(self, local_base: str, model: str, api_key: str = "local") -> None:
         self.local_base: str = local_base
-        self.model: str = model
+        self._model: str = model
         self.api_key: str = api_key
         self.local_client: Any = None
-        self.last_usage_metadata: dict[str, int] | None = None
+        self._last_usage_metadata: dict[str, int] | None = None
         
         if OpenAI:
             try:
@@ -33,6 +33,22 @@ class LocalLLMConnector:
                 )
             except Exception as e:
                 logger.error(f"Lỗi khi khởi tạo OpenAI Client cho Local LLM: {e}")
+
+    @property
+    def use_local(self) -> bool:
+        return True
+
+    @property
+    def model(self) -> str:
+        return self._model
+
+    @property
+    def last_usage_metadata(self) -> dict[str, int] | None:
+        return self._last_usage_metadata
+
+    @last_usage_metadata.setter
+    def last_usage_metadata(self, value: dict[str, int] | None) -> None:
+        self._last_usage_metadata = value
 
     def send_message(self, message: str, history: "ChatHistory | None" = None) -> str:
         """Gửi tin nhắn đồng bộ."""
@@ -77,7 +93,7 @@ class LocalLLMConnector:
             logger.error(f"Lỗi gọi Local LLM qua HTTP Request: {e}")
             return f"Lỗi gọi Local LLM: {e}. Đảm bảo server đang chạy tại {self.local_base}."
 
-    async def stream_chat_async(self, message: str, history: "ChatHistory | None" = None):
+    async def stream_chat_async(self, message: str, history: "ChatHistory | None" = None) -> AsyncGenerator[str, None]:
         """Streaming bất đồng bộ qua Local Server."""
         if history:
             messages = history.get_openai_messages()

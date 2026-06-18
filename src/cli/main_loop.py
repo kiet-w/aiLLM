@@ -1,5 +1,4 @@
 import sys
-import asyncio
 from src.utils.config import LOCAL_MODEL
 from src.llm import stream_chat, initialize_client
 from src.core.memory import ChatHistory

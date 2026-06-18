@@ -15,13 +15,13 @@ This note is a technical explanation of the LLM dataflow and models in the LLM p
 ## 1. Tổng quan Kiến trúc (Component Overview)
 
 Dự án được cấu trúc theo mô hình bất đồng bộ phân lớp chuyên biệt, bao gồm các thành phần sau:
-1. **CLI Presentation Layer (`main.py` & `src/agent/executor/main_async.py`)**: Composition Root chứa điểm khởi chạy ứng dụng. Nó điều phối vòng lặp chính CLI bất đồng bộ, khởi tạo client, nhận input không chặn từ user qua `asyncio.to_thread` và gọi Helper in ấn giao diện/kết quả.
-2. **Presentation Helper (`src/utils/cli_helper/`)**: Chứa các hàm giao diện phụ trách in ấn tiêu đề (`print_banner`) và tính toán, định dạng, in ấn bảng thống kê token/cost của lượt chat (`print_turn_stats`).
-3. **Orchestrator Client Layer (`src/models/llm_client/`)**: Đóng vai trò là cổng điều phối chính (`GeminiClient`). Nó có nhiệm vụ kiểm tra môi trường, khởi tạo connector phù hợp và định tuyến các lệnh gọi.
-4. **Gemini Cloud Connector (`src/models/gemini_cloud/`)**: Đóng gói các phương thức chuyên biệt kết nối với dịch vụ Cloud Gemini của Google.
-5. **Local LLM Connector (`src/models/local_llm/`)**: Đóng gói các phương thức kết nối với Local LLM Server (Ollama, vLLM, LM Studio) qua OpenAI SDK hoặc thô qua HTTP requests fallback.
-6. **Token & Cost Helper (`src/utils/helpers/`)**: Cung cấp các hàm xử lý độc lập để đếm token (`count_tokens_tiktoken.py`) và ước tính chi phí (`calculate_cost.py`).
-7. **RAM & Disk History Layer (`src/agent/memory/`)**: Quản lý bộ nhớ RAM lưu lịch sử tin nhắn và đồng bộ xuống đĩa dưới dạng tệp `chat_history.json` qua `ChatHistory`.
+1. **CLI Presentation Layer (`main.py` & `src/cli/main_loop.py`)**: Composition Root chứa điểm khởi chạy ứng dụng. Nó điều phối vòng lặp chính CLI bất đồng bộ, khởi tạo client, nhận input không chặn từ user qua helper `ainput()` (bọc `asyncio.to_thread`) và gọi Helper in ấn giao diện/kết quả.
+2. **Presentation Helper (`src/cli/terminal.py`)**: Chứa các hàm giao diện phụ trách in ấn tiêu đề (`print_banner`) và tính toán, định dạng, in ấn bảng thống kê token/cost của lượt chat (`print_turn_stats`).
+3. **Orchestrator Client Layer (`src/llm/client.py`)**: Đóng vai trò là cổng điều phối chính (`GeminiClient`). Nó có nhiệm vụ kiểm tra môi trường, khởi tạo connector phù hợp và định tuyến các lệnh gọi. Hàm độc lập `stream_chat()` cũng nằm inline trong file này.
+4. **Gemini Cloud Connector (`src/llm/gemini_cloud.py`)**: Đóng gói các phương thức chuyên biệt kết nối với dịch vụ Cloud Gemini của Google. Tất cả methods inline trong một file duy nhất.
+5. **Local LLM Connector (`src/llm/local_llm.py`)**: Đóng gói các phương thức kết nối với Local LLM Server (Ollama, vLLM, LM Studio) qua OpenAI SDK hoặc thô qua HTTP requests fallback. Tất cả methods inline trong một file duy nhất.
+6. **Token & Cost Helper (`src/utils/helpers.py`)**: Cung cấp các hàm xử lý độc lập để đếm token (`count_tokens_tiktoken`) và ước tính chi phí (`calculate_cost`), cùng helper `ainput()` để đọc input phi chặn — tất cả gộp trong một file duy nhất.
+7. **RAM & Disk History Layer (`src/core/memory.py`)**: Quản lý bộ nhớ RAM lưu lịch sử tin nhắn và đồng bộ xuống đĩa dưới dạng tệp `chat_history.json` qua `ChatHistory`.
 
 ---
 
@@ -39,18 +39,18 @@ Dự án thực hiện manual injection các đối tượng phụ thuộc qua h
 
 ## 3. Phân tích chi tiết các file và phương thức (Component Detail)
 
-### 3.1. [main.py](file:///home/baudui/Downloads/llm/main.py) & [main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py)
-* **`initialize_client()`** (trong `src/agent/executor/initialize_client.py`):
+### 3.1. [main.py](file:///home/baudui/Downloads/llm/main.py) & [main_loop.py](file:///home/baudui/Downloads/llm/src/cli/main_loop.py)
+* **`initialize_client()`** (trong `src/llm/initialize.py`):
   - **Tham số**: Không.
-  - **Logic**: Nạp cấu hình từ `.env` qua `src/utils/config.py`. Trả về đối tượng `GeminiClient` thích hợp dựa trên cờ chạy local hay cloud. Cho phép người dùng nhập API Key thủ công qua `asyncio.to_thread(input, ...)` không chặn nếu thiếu biến môi trường.
+  - **Logic**: Nạp cấu hình từ `.env` qua `src/utils/config.py`. Trả về đối tượng `GeminiClient` thích hợp dựa trên cờ chạy local hay cloud. Cho phép người dùng nhập API Key thủ công qua helper `ainput()` phi chặn (bọc `asyncio.to_thread(input, ...)`) nếu thiếu biến môi trường.
   - **Giá trị trả về**: `GeminiClient`.
 * **`main_async()`**:
   - **Tham số**: Không.
   - **Logic**:
-    1. Gọi `print_banner()` từ `src/utils/cli_helper/print_banner.py`.
+    1. Gọi `print_banner()` từ `src/cli/terminal.py`.
     2. Khởi tạo `GeminiClient` bằng `await initialize_client()`.
     3. Nạp lịch sử cũ từ đĩa `history.load_from_file("chat_history.json")`.
-    4. Tạo vòng lặp vô hạn `while True`. Nhận dữ liệu input từ bàn phím bằng `asyncio.to_thread(input, ...)` để tránh chặn event loop.
+    4. Tạo vòng lặp vô hạn `while True`. Nhận dữ liệu input từ bàn phím bằng `await ainput(...)` (helper phi chặn từ `src/utils/helpers.py`) để tránh chặn event loop.
     5. Kiểm tra từ khóa thoát `'exit'` hoặc `'quit'` để dừng vòng lặp.
     6. Gọi `stream_chat(user_msg, history, client)` để bắt đầu stream response và in trực tiếp từng token ra terminal.
     7. Sau khi stream xong, gọi `print_turn_stats(user_msg, response_text, history, client)` để in bảng stats.
@@ -61,7 +61,7 @@ Dự án thực hiện manual injection các đối tượng phụ thuộc qua h
   - **Logic**: Gọi `asyncio.run(main_async())` để khởi động ứng dụng bất đồng bộ và bắt tín hiệu ngắt `KeyboardInterrupt` để thoát sạch.
   - **Giá trị trả về**: `None`.
 
-### 3.2. [src/utils/cli_helper/](file:///home/baudui/Downloads/llm/src/utils/cli_helper/)
+### 3.2. [src/cli/terminal.py](file:///home/baudui/Downloads/llm/src/cli/terminal.py)
 * **`print_banner()`**:
   - **Tham số**: Không.
   - **Logic**: In banner chào mừng của CLI.
@@ -76,7 +76,7 @@ Dự án thực hiện manual injection các đối tượng phụ thuộc qua h
     5. In bảng kết quả thống kê chi tiết ra terminal.
   - **Giá trị trả về**: `None`.
 
-### 3.3. [src/models/llm_client/](file:///home/baudui/Downloads/llm/src/models/llm_client/)
+### 3.3. [src/llm/client.py](file:///home/baudui/Downloads/llm/src/llm/client.py)
 * **`GeminiClient.__init__(api_key, model, use_local, local_base)`**:
   - **Tham số**:
     - `api_key` (`str`, optional): Khóa API cho Cloud Gemini.
@@ -98,14 +98,14 @@ Dự án thực hiện manual injection các đối tượng phụ thuộc qua h
   - **Giá trị trả về**: `async generator` trả về các token phản hồi (`str`).
 * **`stream_chat(message, history, client)`**:
   - **Tham số**: `message` (`str`), `history` (`ChatHistory`), `client` (`GeminiClient`).
-  - **Logic**: Hàm độc lập bất đồng bộ. Tự động khởi tạo `GeminiClient` mặc định từ `.env` nếu `client` là `None`, sau đó stream phản hồi.
+  - **Logic**: Hàm độc lập bất đồng bộ (inline trong cùng file `client.py`). Tự động khởi tạo `GeminiClient` mặc định từ `.env` nếu `client` là `None`, sau đó stream phản hồi.
 
-### 3.4. [src/models/gemini_cloud/](file:///home/baudui/Downloads/llm/src/models/gemini_cloud/)
+### 3.4. [src/llm/gemini_cloud.py](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py)
 * **`GeminiCloudConnector.__init__(api_key, model)`**: Lưu cấu hình API client.
 * **`send_message(message, history)`**: Gửi tin nhắn đồng bộ đến Gemini API. Cập nhật lịch sử và trả về văn bản phản hồi.
-* **`stream_chat_async(message, history)`**:
+* **`stream_chat_async(message, history)`** (inline trong cùng file):
   - **Logic**:
-    1. Chuyển lịch sử sang định dạng tin nhắn của Gemini.
+    1. Chuyển lịch sử sang định dạng tin nhắn của Gemini (sử dụng `get_gemini_messages()` trả về `[{"role": ..., "parts": [{"text": ...}]}]`).
     2. Thiết lập URL stream REST: `https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse&key={api_key}`.
     3. Mở kết nối stream bất đồng bộ qua `httpx.AsyncClient().stream("POST", ...)`.
     4. Parse dòng SSE (`data: `), trích xuất text chunk từ `candidates[0]['content']['parts'][0]['text']` và yield.
@@ -113,10 +113,10 @@ Dự án thực hiện manual injection các đối tượng phụ thuộc qua h
     6. Khi kết thúc stream, ghi nhận câu trả lời đầy đủ của model vào `history`.
   - **Giá trị trả về**: `async generator` (`str`).
 
-### 3.5. [src/models/local_llm/](file:///home/baudui/Downloads/llm/src/models/local_llm/)
+### 3.5. [src/llm/local_llm.py](file:///home/baudui/Downloads/llm/src/llm/local_llm.py)
 * **`LocalLLMConnector.__init__(local_base, model, api_key)`**: Cố gắng khởi tạo OpenAI client `OpenAI` trỏ tới `local_base`.
 * **`send_message(message, history)`**: Gửi tin nhắn đồng bộ. Nếu có OpenAI client thì dùng SDK, ngược lại dùng `requests.post` thô (fallback).
-* **`stream_chat_async(message, history)`**:
+* **`stream_chat_async(message, history)`** (inline trong cùng file):
   - **Logic**:
     1. Gửi request `POST` tới `{local_base}/chat/completions` cục bộ kèm `"stream": True` và `"stream_options": {"include_usage": True}`.
     2. Đọc dòng SSE, trích xuất text chunk từ `choices[0]["delta"]["content"]` và yield.
@@ -124,7 +124,11 @@ Dự án thực hiện manual injection các đối tượng phụ thuộc qua h
     4. Khi kết thúc stream, ghi nhận câu trả lời đầy đủ của model vào `history`.
   - **Giá trị trả về**: `async generator` (`str`).
 
-### 3.6. [src/utils/helpers/](file:///home/baudui/Downloads/llm/src/utils/helpers/)
+### 3.6. [src/utils/helpers.py](file:///home/baudui/Downloads/llm/src/utils/helpers.py)
+* **`ainput(prompt)`**:
+  - **Tham số**: `prompt` (`str`).
+  - **Logic**: Helper bất đồng bộ bọc `asyncio.to_thread(input, prompt)` để đọc input từ bàn phím mà không chặn Event Loop. Tự động gọi `.strip()` để loại bỏ khoảng trắng.
+  - **Giá trị trả về**: `str` (chuỗi input đã strip).
 * **`count_tokens_tiktoken(text, is_local, is_input)`**:
   - **Tham số**: `text` (`str`), `is_local` (`bool`), `is_input` (`bool`).
   - **Logic**: Sử dụng `tiktoken` với encoder `cl100k_base` để đếm token. Áp dụng hiệu chỉnh calibrate theo mô hình (Local Llama 3/Cloud Gemini) và vai trò (Input/Output) để tăng độ chính xác trong khoảng ±5%.

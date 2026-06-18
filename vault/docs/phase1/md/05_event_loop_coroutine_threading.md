@@ -114,14 +114,14 @@ async def coroutine_function():
 
 ```
  CREATED ──► RUNNING ──► SUSPENDED ──► RUNNING ──► COMPLETED
-   │            │            │            │            │
-   │  Event     │  Gặp      │  Sự kiện  │  Hoàn      │
-   │  Loop      │  lệnh     │  I/O      │  thành     │
-   │  lấy từ    │  await    │  xảy ra   │  hàm       │
-   │  hàng đợi  │  → nhường │  → Event  │  → trả     │
-   │  để chạy   │    CPU    │    Loop   │    kết     │
-   │            │           │    đánh   │    quả     │
-   │            │           │    thức   │            │
+    │            │            │            │            │
+    │  Event     │  Gặp      │  Sự kiện  │  Hoàn      │
+    │  Loop      │  lệnh     │  I/O      │  thành     │
+    │  lấy từ    │  await    │  xảy ra   │  hàm       │
+    │  hàng đợi  │  → nhường │  → Event  │  → trả     │
+    │  để chạy   │    CPU    │    Loop   │    kết     │
+    │            │           │    đánh   │    quả     │
+    │            │           │    thức   │            │
 ```
 
 **Các trạng thái chi tiết:**
@@ -141,19 +141,23 @@ async def coroutine_function():
 Dưới đây là **tất cả các điểm** mà coroutine tạm dừng (`await`) trong project, cùng với phân tích chi tiết coroutine đang đợi cái gì, và cái gì có thể chạy trong lúc đó.
 
 ![[../diagram/event_loop_threading/await-points-map.svg]]
-### 4.1. `await asyncio.to_thread(input, ...)` — Đợi người dùng gõ bàn phím
+### 4.1. `await ainput(...)` — Đợi người dùng gõ bàn phím
 
 **Vị trí trong code:**
-- [main_async.py:L25](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py#L25): Vòng lặp chat chính
-- [initialize_client.py:L17](file:///home/baudui/Downloads/llm/src/agent/executor/initialize_client.py#L17): Nhập API Key dự phòng
+- [main_loop.py:L30](file:///home/baudui/Downloads/llm/src/cli/main_loop.py#L30): Vòng lặp chat chính
+- [initialize.py:L9](file:///home/baudui/Downloads/llm/src/llm/initialize.py#L9): Nhập API Key dự phòng
 
 ```python
-user_msg = (await asyncio.to_thread(input, "\n👤 Bạn: ")).strip()
+# Caller gọi:
+user_msg = await ainput("\n👤 Bạn: ")
+
+# Bên trong ainput() (src/utils/helpers.py:L11):
+return (await asyncio.to_thread(input, prompt)).strip()
 ```
 
 | Thuộc tính | Chi tiết |
 |:---|:---|
-| **Đang đợi gì?** | Hàm `input()` chạy trên Side Thread hoàn thành (người dùng nhấn Enter) |
+| **Đang đợi gì?** | Helper `ainput()` bọc `asyncio.to_thread(input, ...)` — hàm `input()` chạy trên Side Thread hoàn thành (người dùng nhấn Enter) |
 | **Thời gian đợi** | Vô hạn — phụ thuộc hoàn toàn vào người dùng |
 | **Ai đang chiếm CPU?** | **Main Thread**: Rảnh 100%, Event Loop có thể chạy tác vụ khác nếu có. **Side Thread**: Cũng rảnh 100% vì đang bị OS block chờ stdin |
 | **Ai đang chiếm RAM?** | Coroutine `main_async`: ~1-2 KB (stack frame giữ biến `client`, `history`, `response_text`). Side Thread: ~8 MB (mặc định stack size Linux cho 1 OS thread) |
@@ -164,7 +168,7 @@ user_msg = (await asyncio.to_thread(input, "\n👤 Bạn: ")).strip()
 ### 4.2. `await initialize_client()` — Đợi khởi tạo client
 
 **Vị trí trong code:**
-- [main_async.py:L13](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py#L13)
+- [main_loop.py:L17](file:///home/baudui/Downloads/llm/src/cli/main_loop.py#L17)
 
 ```python
 client = await initialize_client()
@@ -172,7 +176,7 @@ client = await initialize_client()
 
 | Thuộc tính | Chi tiết |
 |:---|:---|
-| **Đang đợi gì?** | Trường hợp 1 (có API Key trong `.env`): Hoàn thành ngay lập tức, không đợi gì cả. Trường hợp 2 (thiếu API Key): Đợi `await asyncio.to_thread(input, ...)` — tức đợi người dùng nhập key thủ công |
+| **Đang đợi gì?** | Trường hợp 1 (có API Key trong `.env`): Hoàn thành ngay lập tức, không đợi gì cả. Trường hợp 2 (thiếu API Key): Đợi `await ainput(...)` bên trong `prompt_backup_key()` — tức đợi người dùng nhập key thủ công |
 | **Thời gian đợi** | 0 ms (nếu có key) hoặc vô hạn (nếu phải hỏi user) |
 | **Cái gì chạy trong lúc đợi?** | Nếu cần hỏi user: giống mục 4.1 ở trên |
 
@@ -181,7 +185,7 @@ client = await initialize_client()
 ### 4.3. `async for chunk in stream_chat(...)` — Đợi từng token từ API
 
 **Vị trí trong code:**
-- [main_async.py:L39](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py#L39)
+- [main_loop.py:L45](file:///home/baudui/Downloads/llm/src/cli/main_loop.py#L45)
 
 ```python
 async for chunk in stream_chat(user_msg, history, client):
@@ -198,8 +202,8 @@ async for chunk in stream_chat(user_msg, history, client):
 #### 4.3.1. `async with httpx.AsyncClient() as client:` — Mở kết nối TCP/TLS
 
 **Vị trí trong code:**
-- [gemini_cloud/stream_chat_async.py:L33](file:///home/baudui/Downloads/llm/src/models/gemini_cloud/stream_chat_async.py#L33)
-- [local_llm/stream_chat_async.py:L30](file:///home/baudui/Downloads/llm/src/models/local_llm/stream_chat_async.py#L30)
+- [gemini_cloud.py:L75](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L75)
+- [local_llm.py:L101](file:///home/baudui/Downloads/llm/src/llm/local_llm.py#L101)
 
 ```python
 async with httpx.AsyncClient() as client:
@@ -218,8 +222,8 @@ async with httpx.AsyncClient() as client:
 #### 4.3.2. `async for line in response.aiter_lines():` — Đợi từng dòng SSE
 
 **Vị trí trong code:**
-- [gemini_cloud/stream_chat_async.py:L40](file:///home/baudui/Downloads/llm/src/models/gemini_cloud/stream_chat_async.py#L40)
-- [local_llm/stream_chat_async.py:L37](file:///home/baudui/Downloads/llm/src/models/local_llm/stream_chat_async.py#L37)
+- [gemini_cloud.py:L82](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L82)
+- [local_llm.py:L108](file:///home/baudui/Downloads/llm/src/llm/local_llm.py#L108)
 
 ```python
 async for line in response.aiter_lines():
@@ -249,9 +253,9 @@ async for line in response.aiter_lines():
      │
  ⑥  Code Python parse JSON, extract text, gọi `yield chunk`
      │
- ⑦  Yield trả chunk về cho `async for` trong main_async.py
+ ⑦  Yield trả chunk về cho `async for` trong main_loop.py
      │
- ⑧  main_async.py gọi `print(chunk, end="", flush=True)`
+ ⑧  main_loop.py gọi `print(chunk, end="", flush=True)`
      │
  ⑨  Coroutine quay lại đợi dòng SSE tiếp theo → Bước ①
 ```
@@ -262,7 +266,7 @@ async for line in response.aiter_lines():
 #### 4.3.3. `await asyncio.sleep(0.05)` — Mock Mode delay
 
 **Vị trí trong code:**
-- [llm_client/stream_chat_async.py:L24](file:///home/baudui/Downloads/llm/src/models/llm_client/stream_chat_async.py#L24)
+- [client.py:L79](file:///home/baudui/Downloads/llm/src/llm/client.py#L79)
 
 ```python
 for word in mock_reply.split():
@@ -281,8 +285,8 @@ for word in mock_reply.split():
 #### 4.3.4. `await response.aread()` — Đọc body lỗi HTTP
 
 **Vị trí trong code:**
-- [gemini_cloud/stream_chat_async.py:L36](file:///home/baudui/Downloads/llm/src/models/gemini_cloud/stream_chat_async.py#L36)
-- [local_llm/stream_chat_async.py:L33](file:///home/baudui/Downloads/llm/src/models/local_llm/stream_chat_async.py#L33)
+- [gemini_cloud.py:L78](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L78)
+- [local_llm.py:L104](file:///home/baudui/Downloads/llm/src/llm/local_llm.py#L104)
 
 ```python
 if response.status_code != 200:
@@ -348,19 +352,24 @@ Hậu quả nếu có luồng stream mạng đang chạy song song:
 - Nếu buffer đầy, OS sẽ thông báo cho server ngừng gửi (TCP flow control)
 - Giao diện CLI bị treo cứng không phản hồi
 
-### 6.2. Giải pháp: `asyncio.to_thread()`
+### 6.2. Giải pháp: Helper `ainput()` bọc `asyncio.to_thread()`
 
-Project sử dụng `asyncio.to_thread()` để cách ly mã blocking sang một luồng phụ riêng biệt:
+Project sử dụng helper `ainput()` (từ `src/utils/helpers.py`) để đóng gói và cách ly mã blocking sang một luồng phụ riêng biệt:
 
 ```python
-# ✅ AN TOÀN — Blocking code chạy trên Side Thread
-user_msg = (await asyncio.to_thread(input, "\n👤 Bạn: ")).strip()
+# ✅ AN TOÀN — Blocking code chạy trên Side Thread, đóng gói trong helper
+user_msg = await ainput("\n👤 Bạn: ")
+
+# Bên trong ainput() (src/utils/helpers.py):
+async def ainput(prompt: str) -> str:
+    return (await asyncio.to_thread(input, prompt)).strip()
 ```
 
 **Cơ chế hoạt động chi tiết:**
 
 ```
-  BƯỚC 1: Coroutine gọi asyncio.to_thread(input, prompt)
+  BƯỚC 1: Coroutine gọi ainput(prompt)
+    │      → ainput() gọi asyncio.to_thread(input, prompt)
     │
   BƯỚC 2: asyncio tạo một Future object
     │      Future = "hộp chứa kết quả tương lai"
@@ -387,8 +396,8 @@ user_msg = (await asyncio.to_thread(input, "\n👤 Bạn: ")).strip()
     │      → Đánh thức coroutine đang đợi Future
     │
   BƯỚC 8: Coroutine tiếp tục chạy
-           → Nhận kết quả từ Future (chuỗi text người dùng gõ)
-           → Gọi .strip() để xóa khoảng trắng
+           → ainput() gọi .strip() để xóa khoảng trắng
+           → Trả về kết quả cho caller
            → Gán vào biến user_msg
 ```
 
@@ -426,8 +435,8 @@ user_msg = (await asyncio.to_thread(input, "\n👤 Bạn: ")).strip()
 
 | Vị trí | Hàm blocking | Lý do cần Side Thread |
 |:---|:---|:---|
-| [main_async.py:L25](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py#L25) | `input("\n👤 Bạn: ")` | Đọc bàn phím là blocking I/O vô hạn |
-| [initialize_client.py:L17](file:///home/baudui/Downloads/llm/src/agent/executor/initialize_client.py#L17) | `input("👉 Nhập API Key...")` | Đọc bàn phím là blocking I/O vô hạn |
+| [main_loop.py:L30](file:///home/baudui/Downloads/llm/src/cli/main_loop.py#L30) | `ainput(...)` → `input("\n👤 Bạn: ")` | Đọc bàn phím là blocking I/O vô hạn |
+| [initialize.py:L9](file:///home/baudui/Downloads/llm/src/llm/initialize.py#L9) | `ainput(...)` → `input("👉 Nhập API Key...")` | Đọc bàn phím là blocking I/O vô hạn |
 
 > **Lưu ý quan trọng**: Các cuộc gọi mạng HTTP (`httpx.AsyncClient`) **KHÔNG** sử dụng Thread Pool. Chúng sử dụng non-blocking socket I/O được quản lý trực tiếp bởi Event Loop thông qua `epoll`/`kqueue` của OS. Đây là lý do httpx hiệu quả hơn nhiều so với `requests` (thư viện blocking).
 
@@ -446,8 +455,8 @@ user_msg = (await asyncio.to_thread(input, "\n👤 Bạn: ")).strip()
           │
           ▼
  ┌─────────────────────┐
- │ await to_thread(    │──(Giao việc)─────► ┌───────────────────┐
- │   input, prompt)    │                    │ Thực thi input()  │
+ │ await ainput(        │──(Giao việc)─────► ┌───────────────────┐
+ │   "\n👤 Bạn: ")     │                    │ Thực thi input()  │
  │                     │                    │ OS block thread   │
  │ Coroutine: SUSPENDED│                    │ chờ bàn phím...   │
  │ Event Loop: IDLE    │                    │                   │
@@ -475,8 +484,8 @@ user_msg = (await asyncio.to_thread(input, "\n👤 Bạn: ")).strip()
           │
           ▼
  ┌─────────────────────┐
- │ await to_thread(    │──(Giao việc)─────► Side Thread
- │   input, prompt)    │                    chờ lượt chat tiếp
+ │ await ainput(        │──(Giao việc)─────► Side Thread
+ │   "\n👤 Bạn: ")     │                    chờ lượt chat tiếp
  │ ...lặp lại...       │
  └─────────────────────┘
 ```
@@ -489,11 +498,11 @@ user_msg = (await asyncio.to_thread(input, "\n👤 Bạn: ")).strip()
 | **Loại I/O** | Blocking synchronous I/O (stdin) | Non-blocking asynchronous I/O (socket) |
 | **API** | Đồng bộ — hàm chỉ trả về khi có dữ liệu | Bất đồng bộ — hàm trả về `coroutine` ngay lập tức |
 | **Tương thích asyncio?** | ❌ Không — sẽ khóa Event Loop | ✅ Có — tích hợp với Event Loop qua `epoll`/`kqueue` |
-| **Giải pháp** | Chạy trên Side Thread | Chạy trực tiếp trên Main Thread |
+| **Giải pháp** | Chạy trên Side Thread (qua `ainput()`) | Chạy trực tiếp trên Main Thread |
 
 **Giải thích sâu**: `httpx` sử dụng **non-blocking socket** — khi tạo kết nối mạng, socket được cấu hình ở chế độ `O_NONBLOCK`. Nghĩa là khi gọi `recv()` (đọc dữ liệu), nếu chưa có dữ liệu, hàm trả về ngay lập tức với mã lỗi `EAGAIN` thay vì chặn luồng. Event Loop sau đó đăng ký socket này với `epoll` để nhận thông báo khi dữ liệu tới.
 
-Ngược lại, `input()` sử dụng **blocking read** trên file descriptor `stdin` — không có cách nào biến nó thành non-blocking một cách an toàn trong Python, nên buộc phải cách ly sang Side Thread.
+Ngược lại, `input()` sử dụng **blocking read** trên file descriptor `stdin` — không có cách nào biến nó thành non-blocking một cách an toàn trong Python, nên buộc phải cách ly sang Side Thread (thông qua helper `ainput()`).
 
 ---
 
@@ -504,7 +513,7 @@ Dưới đây là mô tả chi tiết **theo trục thời gian** của một l�
 ```
 THỜI GIAN    MAIN THREAD                      SIDE THREAD         OS / NETWORK
 ─────────    ───────────                      ───────────         ────────────
-t=0.000s     ┌ to_thread(input) ──────────►   input() bắt đầu
+t=0.000s     ┌ ainput() → to_thread(input) ►  input() bắt đầu
              │ Coroutine TREO                 Hiển thị prompt
              │ Event Loop: IDLE               "👤 Bạn: "
              │ CPU: 0%                        Thread BLOCKED
@@ -576,7 +585,7 @@ t=4.705s     │ history.save_to_file()          (ĐỒNG BỘ — ghi file JSON
              │ Mở file → json.dump → đóng file
              │
 t=4.710s     │ Quay lại đầu while True
-             └ to_thread(input) ──────────►   input() cho lượt tiếp
+             └ ainput() → to_thread(input) ►   input() cho lượt tiếp
 
 ![[../diagram/event_loop_threading/chat-turn-timeline.svg]]
 ```
@@ -592,7 +601,7 @@ Khi người dùng gõ `exit` hoặc `quit`, hoặc nhấn `Ctrl+C`:
 ### 9.1. Kết thúc bình thường (exit/quit)
 
 ```python
-# main_async.py
+# main_loop.py
 if user_msg.lower() in ['exit', 'quit']:
     print("\n👋 Tạm biệt và hẹn gặp lại!")
     break  # Thoát vòng while True
@@ -620,9 +629,9 @@ def main():
 Khi nhấn `Ctrl+C`:
 1. OS gửi tín hiệu `SIGINT` đến tiến trình Python
 2. Python ném ngoại lệ `KeyboardInterrupt`
-3. Nếu đang ở trong `await to_thread(input)`: Side Thread bị gián đoạn, `KeyboardInterrupt` được ném trong coroutine
+3. Nếu đang ở trong `await ainput(...)`: Side Thread bị gián đoạn, `KeyboardInterrupt` được ném trong coroutine
 4. Exception lan truyền lên đến `asyncio.run()` → rồi lên `main()`
-5. Khối `except KeyboardInterrupt` trong [main_async.py:L48](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py#L48) hoặc [main.py:L12](file:///home/baudui/Downloads/llm/main.py#L12) bắt exception và thoát sạch
+5. Khối `except KeyboardInterrupt` trong [main_loop.py:L54](file:///home/baudui/Downloads/llm/src/cli/main_loop.py#L54) hoặc [main.py:L12](file:///home/baudui/Downloads/llm/main.py#L12) bắt exception và thoát sạch
 
 ![[../diagram/event_loop_threading/event-loop-shutdown.svg]]
 ---
@@ -632,10 +641,10 @@ Khi nhấn `Ctrl+C`:
 | Khái niệm | Vai trò trong project | File chính |
 |:---|:---|:---|
 | **Event Loop** | Bộ điều phối trung tâm, quản lý mọi coroutine và sự kiện I/O | [main.py:L11](file:///home/baudui/Downloads/llm/main.py#L11) |
-| **Coroutine** | Đơn vị công việc bất đồng bộ, có thể tạm dừng/tiếp tục | [main_async.py](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py), [stream_chat_async.py](file:///home/baudui/Downloads/llm/src/models/llm_client/stream_chat_async.py) |
+| **Coroutine** | Đơn vị công việc bất đồng bộ, có thể tạm dừng/tiếp tục | [main_loop.py](file:///home/baudui/Downloads/llm/src/cli/main_loop.py), [client.py](file:///home/baudui/Downloads/llm/src/llm/client.py) |
 | **`await`** | Điểm tạm dừng — coroutine nhường CPU cho Event Loop | 6 vị trí trong codebase (xem mục 4) |
 | **ThreadPoolExecutor** | Nhóm Worker Threads xử lý hàm blocking | Quản lý bởi `asyncio` (mặc định) |
-| **Side Thread** | Luồng phụ chạy hàm `input()` blocking | [main_async.py:L25](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py#L25) |
-| **`asyncio.to_thread()`** | Cầu nối giữa mã blocking và Event Loop | [main_async.py:L25](file:///home/baudui/Downloads/llm/src/agent/executor/main_async.py#L25), [initialize_client.py:L17](file:///home/baudui/Downloads/llm/src/agent/executor/initialize_client.py#L17) |
-| **`httpx.AsyncClient`** | Kết nối mạng non-blocking, tích hợp Event Loop | [gemini_cloud/stream_chat_async.py:L33](file:///home/baudui/Downloads/llm/src/models/gemini_cloud/stream_chat_async.py#L33) |
-| **SSE Stream** | Giao thức nhận token realtime từ API | [gemini_cloud/stream_chat_async.py:L40](file:///home/baudui/Downloads/llm/src/models/gemini_cloud/stream_chat_async.py#L40) |
+| **Side Thread** | Luồng phụ chạy hàm `input()` blocking qua `ainput()` | [main_loop.py:L30](file:///home/baudui/Downloads/llm/src/cli/main_loop.py#L30) |
+| **`ainput()` (bọc `asyncio.to_thread()`)** | Cầu nối giữa mã blocking và Event Loop | [helpers.py:L5](file:///home/baudui/Downloads/llm/src/utils/helpers.py#L5), gọi từ [main_loop.py:L30](file:///home/baudui/Downloads/llm/src/cli/main_loop.py#L30), [initialize.py:L9](file:///home/baudui/Downloads/llm/src/llm/initialize.py#L9) |
+| **`httpx.AsyncClient`** | Kết nối mạng non-blocking, tích hợp Event Loop | [gemini_cloud.py:L75](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L75) |
+| **SSE Stream** | Giao thức nhận token realtime từ API | [gemini_cloud.py:L82](file:///home/baudui/Downloads/llm/src/llm/gemini_cloud.py#L82) |
