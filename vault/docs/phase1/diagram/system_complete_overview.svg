@@ -1,0 +1,428 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3200 1330" width="3200" height="1330">
+  <defs>
+    <!-- Smaller color-coded arrow markers -->
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto">
+      <path d="M0,1 L0,5 L6,3 z" fill="#334155" />
+    </marker>
+    <marker id="blue-arrow" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto">
+      <path d="M0,1 L0,5 L6,3 z" fill="#0284c7" />
+    </marker>
+    <marker id="green-arrow" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto">
+      <path d="M0,1 L0,5 L6,3 z" fill="#16a34a" />
+    </marker>
+    <marker id="purple-arrow" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto">
+      <path d="M0,1 L0,5 L6,3 z" fill="#9333ea" />
+    </marker>
+    <marker id="orange-arrow" markerWidth="6" markerHeight="6" refX="4.8" refY="3" orient="auto">
+      <path d="M0,1 L0,5 L6,3 z" fill="#f97316" />
+    </marker>
+
+    <!-- High-Fidelity Enterprise CSS Styles -->
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 800 38px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 16px Arial, sans-serif; fill: #475569; }
+      .txt { font: 700 16px Arial, sans-serif; fill: #0f172a; }
+      .small { font: 400 13px Arial, sans-serif; fill: #334155; }
+      .mono { font: 12px "Courier New", monospace; fill: #0f172a; font-weight: bold; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 2; rx: 20; }
+      .panel-title { font: 800 14px Arial, sans-serif; fill: #0f172a; letter-spacing: 1px; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 2; rx: 12; }
+      
+      /* Semantic colors */
+      .controller { fill: #e0f2fe; stroke: #0284c7; }
+      .dep { fill: #dcfce7; stroke: #16a34a; }
+      .infra { fill: #f3e8ff; stroke: #9333ea; }
+      .warn { fill: #fff7ed; stroke: #f97316; }
+      .deny { fill: #fee2e2; stroke: #dc2626; }
+      
+      /* Thick lines for high readability */
+      .arrow { stroke: #334155; stroke-width: 4; fill: none; }
+      .dash { stroke: #64748b; stroke-width: 4; stroke-dasharray: 10 10; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" class="bg" />
+
+  <!-- Title Section -->
+  <text x="60" y="60" class="title">BẢN ĐỒ TOÀN CẢNH HỆ THỐNG &amp; LUỒNG DỮ LIỆU TỔNG HỢP</text>
+  <text x="60" y="90" class="subtitle">Kiến trúc chi tiết phân bổ tuần tự từ trái qua phải giúp tránh chồng chéo các luồng I/O, xử lý luồng phụ và logic nghiệp vụ (Đường vẽ đậm rõ nét)</text>
+
+  <!-- =================================================================================== -->
+  <!-- ROW 1: BOOTSTRAPPING -> INPUT LOOP -> CLIENT ORCHESTRATION -> STRATEGIES -> SERVERS -->
+  <!-- =================================================================================== -->
+
+  <!-- Panel A: Bootstrapping -->
+  <g transform="translate(50, 130)">
+    <rect width="450" height="540" class="panel" />
+    <text x="30" y="35" class="panel-title">PHẦN A: KHỞI CHẠY (BOOTSTRAPPING)</text>
+    
+    <g transform="translate(75, 70)">
+      <rect width="300" height="50" class="box warn" />
+      <text x="150" y="30" class="txt" text-anchor="middle">Terminal (python main.py)</text>
+    </g>
+
+    <g transform="translate(75, 160)">
+      <rect width="300" height="50" class="box controller" />
+      <text x="150" y="25" class="txt" text-anchor="middle">main.py -> main()</text>
+      <text x="150" y="42" class="small" text-anchor="middle">asyncio.run(main_async())</text>
+    </g>
+
+    <g transform="translate(75, 250)">
+      <rect width="300" height="50" class="box controller" />
+      <text x="150" y="30" class="txt" text-anchor="middle">main_async() (executor)</text>
+    </g>
+
+    <g transform="translate(30, 370)">
+      <rect width="180" height="70" class="box dep" />
+      <text x="90" y="30" class="txt" text-anchor="middle" style="font-size: 14px;">initialize_client()</text>
+      <text x="90" y="52" class="small" text-anchor="middle" style="font-size: 11px;">(Khởi tạo Client)</text>
+    </g>
+
+    <g transform="translate(240, 370)">
+      <rect width="180" height="70" class="box dep" />
+      <text x="90" y="30" class="txt" text-anchor="middle" style="font-size: 14px;">ChatHistory()</text>
+      <text x="90" y="52" class="small" text-anchor="middle" style="font-size: 11px;">(Khởi tạo Memory)</text>
+    </g>
+  </g>
+
+  <!-- Panel B: Input Loop & Side Thread -->
+  <g transform="translate(600, 130)">
+    <rect width="650" height="540" class="panel" />
+    <text x="30" y="35" class="panel-title">PHẦN B: LUỒNG ĐỌC ĐẦU VÀO KHÔNG CHẶN (NON-BLOCKING INPUT)</text>
+    
+    <!-- Event Loop (Main Thread) -->
+    <g transform="translate(35, 70)">
+      <rect width="260" height="180" class="box warn" style="fill: #fffbeb; stroke-dasharray: 6 6;" />
+      <text x="130" y="30" class="txt" style="fill: #ea580c;" text-anchor="middle">Event Loop (Luồng chính)</text>
+      <g transform="translate(15, 50)">
+        <rect width="230" height="50" class="box controller" />
+        <text x="115" y="25" class="txt" style="font-size: 13px;" text-anchor="middle">await run_in_executor()</text>
+        <text x="115" y="42" class="small" text-anchor="middle">Nhường Event Loop rảnh rỗi</text>
+      </g>
+      <text x="130" y="150" class="small" style="font-weight: bold; fill: #ea580c;" text-anchor="middle">(Trạng thái: AWAIT)</text>
+    </g>
+
+    <!-- Side Thread Pool -->
+    <g transform="translate(355, 70)">
+      <rect width="260" height="180" class="box warn" />
+      <text x="130" y="30" class="txt" text-anchor="middle">Side Thread (Luồng phụ)</text>
+      <g transform="translate(15, 60)">
+        <rect width="230" height="60" class="box deny" />
+        <text x="115" y="25" class="txt" style="font-size: 14px;" text-anchor="middle">input("You: ")</text>
+        <text x="115" y="45" class="small" style="font-weight: bold;" text-anchor="middle">BLOCKING (Chờ gõ Enter)</text>
+      </g>
+    </g>
+
+    <!-- Exit Decision -->
+    <g transform="translate(35, 290)">
+      <rect width="260" height="60" class="box warn" />
+      <text x="130" y="25" class="txt" text-anchor="middle">Kiểm tra user_msg</text>
+      <text x="130" y="45" class="small" text-anchor="middle">Bằng "exit" hoặc "quit" ?</text>
+    </g>
+
+    <!-- Exit action -->
+    <g transform="translate(355, 290)">
+      <rect width="260" height="60" class="box deny" />
+      <text x="130" y="35" class="txt" text-anchor="middle">Thoát chương trình</text>
+    </g>
+  </g>
+
+  <!-- Panel C: Client & Memory Orchestration -->
+  <g transform="translate(1350, 130)">
+    <rect width="450" height="540" class="panel" />
+    <text x="30" y="35" class="panel-title">PHẦN C: CLIENT &amp; MEMORY ORCHESTRATION</text>
+    
+    <g transform="translate(50, 70)">
+      <rect width="350" height="60" class="box controller" />
+      <text x="175" y="25" class="txt" text-anchor="middle">GeminiClient (Orchestrator)</text>
+      <text x="175" y="45" class="small" text-anchor="middle">Mô hình Strategy Pattern chính</text>
+    </g>
+
+    <g transform="translate(50, 180)">
+      <rect width="350" height="50" class="box dep" />
+      <text x="175" y="30" class="txt" text-anchor="middle">history.add_user_message()</text>
+    </g>
+
+    <g transform="translate(50, 270)">
+      <rect width="350" height="50" class="box dep" />
+      <text x="175" y="30" class="txt" text-anchor="middle">history.add_model_message()</text>
+    </g>
+
+    <g transform="translate(50, 360)">
+      <rect width="350" height="50" class="box dep" />
+      <text x="175" y="30" class="txt" text-anchor="middle">Cập nhật history.last_usage_metadata</text>
+    </g>
+
+    <!-- Note Box: Why memory methods return None -->
+    <g transform="translate(50, 430)">
+      <rect width="350" height="80" class="box warn" style="fill: #fffbeb; stroke: #f97316; stroke-dasharray: 4 4;" />
+      <text x="20" y="25" class="small" style="font-weight: bold; fill: #ea580c;">📌 Thiết kế bộ nhớ (RAM Memory):</text>
+      <text x="20" y="48" class="small" style="fill: #ea580c; font-size: 11px;">Các hàm add_*() thay đổi trực tiếp trạng thái RAM</text>
+      <text x="20" y="65" class="small" style="fill: #ea580c; font-size: 11px;">(in-place mutation -> None), nên không cần trả về.</text>
+    </g>
+  </g>
+
+  <!-- Panel D: Strategy Connectors -->
+  <g transform="translate(1900, 130)">
+    <rect width="680" height="540" class="panel" />
+    <text x="30" y="35" class="panel-title">PHẦN D: CHIẾN LƯỢC KẾT NỐI (STRATEGY CONNECTORS)</text>
+
+    <!-- use_local check -->
+    <g transform="translate(40, 70)">
+      <rect width="200" height="70" class="box warn" />
+      <text x="100" y="30" class="txt" text-anchor="middle">Kiểm tra: use_local?</text>
+      <text x="100" y="50" class="mono" text-anchor="middle">USE_LOCAL_LLM</text>
+    </g>
+
+    <!-- Branch Cloud (False) -->
+    <g transform="translate(280, 40)">
+      <rect width="380" height="210" class="panel" style="stroke: #9333ea; fill: #faf5ff;" />
+      <text x="20" y="30" class="panel-title" style="fill: #9333ea; font-size: 12px;">GEMINI CLOUD STRATEGY</text>
+      
+      <g transform="translate(20, 60)">
+        <rect width="340" height="50" class="box dep" />
+        <text x="170" y="30" class="small" text-anchor="middle">1. Format history to Gemini role/parts</text>
+      </g>
+      
+      <g transform="translate(20, 130)">
+        <rect width="340" height="50" class="box infra" />
+        <text x="170" y="30" class="small" text-anchor="middle">2. httpx stream POST to Google API</text>
+      </g>
+    </g>
+
+    <!-- Branch Local (True) -->
+    <g transform="translate(280, 280)">
+      <rect width="380" height="210" class="panel" style="stroke: #0284c7; fill: #f0f9ff;" />
+      <text x="20" y="30" class="panel-title" style="fill: #0284c7; font-size: 12px;">LOCAL LLM STRATEGY</text>
+      
+      <g transform="translate(20, 60)">
+        <rect width="340" height="50" class="box dep" />
+        <text x="170" y="30" class="small" text-anchor="middle">1. Format history to OpenAI role/content</text>
+      </g>
+      
+      <g transform="translate(20, 130)">
+        <rect width="340" height="50" class="box infra" />
+        <text x="170" y="30" class="small" text-anchor="middle">2. httpx stream POST to localhost base</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Panel E: LLM Servers -->
+  <g transform="translate(2680, 130)">
+    <rect width="450" height="540" class="panel" />
+    <text x="30" y="35" class="panel-title">PHẦN E: MÁY CHỦ API (INFRASTRUCTURE)</text>
+
+    <!-- Cloud Gemini API Server -->
+    <g transform="translate(40, 70)">
+      <rect width="370" height="160" class="box infra" />
+      <text x="185" y="30" class="txt" text-anchor="middle">Google Gemini Cloud API</text>
+      <line x1="20" y1="45" x2="350" y2="45" style="stroke: #cbd5e1; stroke-width: 1;" />
+      <text x="30" y="70" class="small" text-anchor="start">• Url: https://generativelanguage.googleapis.com</text>
+      <text x="30" y="95" class="small" text-anchor="start">• Auth: Header API Key</text>
+      <text x="30" y="120" class="small" text-anchor="start">• Return: Chunks dữ liệu dạng Google SSE JSON</text>
+    </g>
+
+    <!-- Local Ollama/vLLM Server -->
+    <g transform="translate(40, 280)">
+      <rect width="370" height="165" class="box infra" style="fill: #fdf2f8; stroke: #db2777;" />
+      <text x="185" y="30" class="txt" style="fill: #db2777;" text-anchor="middle">Ollama / vLLM Local Server</text>
+      <line x1="20" y1="45" x2="350" y2="45" style="stroke: #cbd5e1; stroke-width: 1;" />
+      <text x="30" y="70" class="small" text-anchor="start">• Url: http://localhost:11434/v1/chat/completions</text>
+      <text x="30" y="95" class="small" text-anchor="start">• Auth: Offline (Không cần key/internet)</text>
+      <text x="30" y="120" class="small" text-anchor="start">• Return: Chunks dữ liệu dạng OpenAI SSE JSON</text>
+    </g>
+  </g>
+
+  <!-- =================================================================================== -->
+  <!-- ROW 2: STREAM OUTPUT YIELD -> TURN STATS -> POST-TURN UTILITIES (TIKTOKEN & COST) -->
+  <!-- =================================================================================== -->
+
+  <!-- Panel F: Streaming Response & Turn Stats -->
+  <g transform="translate(50, 770)">
+    <rect width="1200" height="350" class="panel" />
+    <text x="30" y="35" class="panel-title">PHẦN F: KẾT THÚC LƯỢT CHAT &amp; THỐNG KÊ (POST-TURN)</text>
+
+    <!-- Real-time print block -->
+    <g transform="translate(60, 80)">
+      <rect width="450" height="60" class="box controller" />
+      <text x="225" y="25" class="txt" text-anchor="middle">In ra terminal theo thời gian thực</text>
+      <text x="225" y="45" class="mono" text-anchor="middle">print(chunk, end="", flush=True)</text>
+    </g>
+
+    <!-- cli_helper.print_turn_stats -->
+    <g transform="translate(630, 80)">
+      <rect width="530" height="220" class="box controller" />
+      <text x="265" y="30" class="txt" text-anchor="middle">cli_helper.print_turn_stats()</text>
+      <line x1="20" y1="45" x2="510" y2="45" style="stroke: #cbd5e1; stroke-width: 1;" />
+      <text x="30" y="75" class="small" text-anchor="start">1. Gọi `count_tokens_tiktoken()` đếm số token Input của lượt chat</text>
+      <text x="30" y="105" class="small" text-anchor="start">2. Gọi `count_tokens_tiktoken()` đếm số token Output của lượt chat</text>
+      <text x="30" y="135" class="small" text-anchor="start">3. Gọi `calculate_cost()` dựa vào số token đếm được và cờ use_local</text>
+      <text x="30" y="165" class="small" text-anchor="start">4. In bảng tóm tắt Turn Stats chi tiết lên màn hình</text>
+    </g>
+  </g>
+
+  <!-- Panel G: Helper Utilities -->
+  <g transform="translate(1350, 770)">
+    <rect width="1780" height="350" class="panel" />
+    <text x="30" y="35" class="panel-title">PHẦN G: THUẬT TOÁN TIỆN ÍCH TRONG UTILS/HELPERS</text>
+
+    <!-- count_tokens_tiktoken -->
+    <g transform="translate(40, 70)">
+      <rect width="800" height="230" class="box dep" style="fill: #f0fdf4;" />
+      <text x="400" y="30" class="txt" style="fill: #15803d;" text-anchor="middle">count_tokens_tiktoken(text, is_local, is_input)</text>
+      <line x1="20" y1="45" x2="780" y2="45" style="stroke: #cbd5e1; stroke-width: 1;" />
+      <text x="30" y="75" class="small" text-anchor="start">1. Thử load encoder <tspan font-weight="bold">cl100k_base</tspan> từ thư viện tiktoken.</text>
+      <text x="30" y="105" class="small" text-anchor="start">2. Nếu thất bại / exception: Trở về ước lượng thô theo từ <tspan font-weight="bold">len(text.split())</tspan>.</text>
+      <text x="30" y="135" class="small" text-anchor="start">3. Nếu is_local = True (Local LLM):</text>
+      <text x="60" y="160" class="small" text-anchor="start">- Input: raw_count + 14 | Output: int(raw_count * 1.2) [Hệ số vocabulary scale]</text>
+      <text x="30" y="185" class="small" text-anchor="start">4. Nếu is_local = False (Cloud Gemini):</text>
+      <text x="60" y="210" class="small" text-anchor="start">- Input: raw_count + 6  | Output: int(raw_count * 1.05) [Hệ số vocabulary scale]</text>
+    </g>
+
+    <!-- calculate_cost -->
+    <g transform="translate(900, 70)">
+      <rect width="800" height="230" class="box dep" style="fill: #f0fdf4;" />
+      <text x="400" y="30" class="txt" style="fill: #15803d;" text-anchor="middle">calculate_cost(input_tokens, output_tokens, use_local)</text>
+      <line x1="20" y1="45" x2="780" y2="45" style="stroke: #cbd5e1; stroke-width: 1;" />
+      <text x="30" y="75" class="small" text-anchor="start">1. Kiểm tra cờ use_local:</text>
+      <text x="60" y="105" class="small" text-anchor="start">- <tspan font-weight="bold">True (Local LLM)</tspan>: Trả về <tspan font-weight="bold" fill="#16a34a">0.0 USD</tspan> (Chạy cục bộ không mất phí).</text>
+      <text x="60" y="135" class="small" text-anchor="start">- <tspan font-weight="bold">False (Gemini Cloud API)</tspan>: Áp dụng đơn giá Gemini 2.5 Flash:</text>
+      <text x="90" y="165" class="mono" text-anchor="start">Đơn giá Input: $0.30 / 1,000,000 tokens</text>
+      <text x="90" y="185" class="mono" text-anchor="start">Đơn giá Output: $2.50 / 1,000,000 tokens</text>
+      <text x="30" y="215" class="small" text-anchor="start">2. Thực hiện: (input * 0.30 / 1M) + (output * 2.50 / 1M) -> Trả về float (USD)</text>
+    </g>
+  </g>
+
+  <!-- =================================================================================== -->
+  <!-- LINE CONNECTIONS (MATHEMATICALLY CALCULATED ABSOLUTE PATHS) -->
+  <!-- =================================================================================== -->
+
+  <!-- Panel A Flow (Bootstrapping) -->
+  <path d="M 275 250 L 275 290" class="arrow" style="marker-end: url(#arrow);" /> <!-- A1 -> A2 -->
+  <path d="M 275 340 L 275 380" class="arrow" style="marker-end: url(#arrow);" /> <!-- A2 -> A3 -->
+  
+  <!-- main_async() calls initialize_client() -->
+  <path d="M 240 430 L 240 460 L 130 460 L 130 500" class="arrow" style="marker-end: url(#arrow);" />
+  <!-- initialize_client() returns client to main_async() -->
+  <path d="M 210 500 L 210 475 L 260 475 L 260 430" class="dash" style="stroke: #16a34a; marker-end: url(#green-arrow);" />
+  
+  <!-- main_async() calls ChatHistory() -->
+  <path d="M 310 430 L 310 460 L 410 460 L 410 500" class="arrow" style="marker-end: url(#arrow);" />
+  <!-- ChatHistory() returns history to main_async() -->
+  <path d="M 330 500 L 330 475 L 290 475 L 290 430" class="dash" style="stroke: #16a34a; marker-end: url(#green-arrow);" />
+  
+  <!-- Labels for calls and returns -->
+  <text x="185" y="450" class="small" text-anchor="middle" style="font-weight: bold; fill: #64748b; font-size: 11px;">1. Gọi</text>
+  <text x="210" y="490" class="small" text-anchor="middle" style="font-weight: bold; fill: #16a34a; font-size: 11px;">Trả về client</text>
+  <text x="365" y="450" class="small" text-anchor="middle" style="font-weight: bold; fill: #64748b; font-size: 11px;">2. Gọi</text>
+  <text x="340" y="490" class="small" text-anchor="middle" style="font-weight: bold; fill: #16a34a; font-size: 11px;">Trả về history</text>
+
+  <!-- A3 (main_async) -> B1 (CLI Loop) - routed cleanly inside Gap A-B -->
+  <path d="M 425 405 L 550 405 L 550 290 L 635 290" class="arrow" style="stroke: #16a34a; marker-end: url(#green-arrow);" />
+
+  <!-- Panel B Flow (Input Loop) -->
+  <path d="M 895 250 L 955 250" class="arrow" style="stroke: #f97316; stroke-dasharray: 4 4; marker-end: url(#orange-arrow);" /> <!-- B1 -> B2 (Delegation) -->
+  <path d="M 955 320 L 895 320" class="arrow" style="stroke: #16a34a; stroke-dasharray: 4 4; marker-end: url(#green-arrow);" /> <!-- B2 -> B1 (Return Input) -->
+  <path d="M 765 380 L 765 420" class="arrow" style="marker-end: url(#arrow);" /> <!-- B1 -> B3 -->
+  <path d="M 895 450 L 955 450" class="arrow" style="marker-end: url(#arrow);" /> <!-- B3 -> B4 -->
+
+  <!-- B3 (No path) -> C1 (Orchestrator) - routed cleanly in gap between row 1 and row 2 -->
+  <path d="M 765 480 L 765 720 L 1300 720 L 1300 230 L 1400 230" class="arrow" style="stroke: #0284c7; marker-end: url(#blue-arrow);" />
+  <text x="1030" y="710" class="small" style="font-weight: bold; fill: #0284c7;" text-anchor="middle">Sai -> Khởi tạo tin nhắn &amp; gọi stream_chat</text>
+
+  <!-- Panel C Flow (Orchestrator) -->
+  <path d="M 1575 260 L 1575 310" class="arrow" style="marker-end: url(#arrow);" /> <!-- C1 -> C2 -->
+  <path d="M 1750 230 L 1940 230" class="arrow" style="marker-end: url(#arrow);" /> <!-- C1 -> D1 -->
+
+  <!-- Panel D Branching (Strategy Selection) -->
+  <!-- Cloud Branch (False) -->
+  <path d="M 2040 200 L 2040 160 L 2150 160 L 2150 255 L 2200 255" class="arrow" style="stroke: #9333ea; marker-end: url(#purple-arrow);" />
+  <text x="2095" y="150" class="small" style="font-weight: bold; fill: #9333ea;">False (Cloud)</text>
+  <!-- Local Branch (True) -->
+  <path d="M 2040 270 L 2040 370 L 2150 370 L 2150 495 L 2200 495" class="arrow" style="stroke: #0284c7; marker-end: url(#blue-arrow);" />
+  <text x="2095" y="390" class="small" style="font-weight: bold; fill: #0284c7;">True (Local)</text>
+
+  <!-- Inside Strategies D2a & D2b -->
+  <path d="M 2370 280 L 2370 300" class="arrow" style="marker-end: url(#arrow);" /> <!-- Cloud format -> stream -->
+  <path d="M 2370 520 L 2370 540" class="arrow" style="marker-end: url(#arrow);" /> <!-- Local format -> stream -->
+
+  <!-- Strategy Connector to Server Connections -->
+  <path d="M 2540 325 L 2630 325 L 2630 280 L 2720 280" class="arrow" style="stroke: #9333ea; marker-end: url(#purple-arrow);" /> <!-- Cloud -> Gemini Server -->
+  <path d="M 2540 565 L 2630 565 L 2630 490 L 2720 490" class="arrow" style="stroke: #0284c7; marker-end: url(#blue-arrow);" /> <!-- Local -> Ollama Server -->
+
+  <!-- Return Flow: SSE stream data path back to Real-time print in Panel F (Row 2) -->
+  <!-- Merges E1 & E2 at x=2650, travels left at y=735, down to F1 at x=335 -->
+  <path d="M 2720 300 L 2650 300 L 2650 735" class="dash" style="stroke: #0284c7;" /> <!-- E1 return -->
+  <path d="M 2720 510 L 2650 510 L 2650 735" class="dash" style="stroke: #0284c7;" /> <!-- E2 return -->
+  <path d="M 2650 735 L 335 735 L 335 850" class="dash" style="stroke: #0284c7; marker-end: url(#blue-arrow);" />
+  <text x="1490" y="725" class="small" style="fill: #0284c7; font-weight: bold;" text-anchor="middle">SSE Stream Yield (Từng text chunk trả về trong lúc nhận phản hồi)</text>
+
+  <!-- Return Flow: End of Stream updates memory in Panel C -->
+  <!-- Goes from top of F1, up to y=750, right to x=1310, and splits into C3 & C4 -->
+  <path d="M 335 850 L 335 750 L 1310 750 L 1310 425 L 1400 425" class="arrow" style="stroke: #16a34a; marker-end: url(#green-arrow);" /> <!-- C3 -->
+  <path d="M 1310 425 L 1310 515 L 1400 515" class="arrow" style="stroke: #16a34a; marker-end: url(#green-arrow);" /> <!-- C4 -->
+  <text x="820" y="742" class="small" style="fill: #16a34a; font-weight: bold;" text-anchor="middle">Stream kết thúc -> Lưu tin nhắn Assistant &amp; cập nhật usage metadata</text>
+
+  <!-- Post-Turn printing connection inside Panel F -->
+  <path d="M 510 880 L 630 880" class="arrow" style="marker-end: url(#arrow);" /> <!-- F1 -> F2 -->
+
+  <!-- Panel F calls Panel G (Utilities) -->
+  <!-- Splits at x=1320, goes to G1 (y=965) and G2 (y=965) -->
+  <path d="M 1190 880 L 1320 880" style="stroke: #16a34a; stroke-width: 4; fill: none;" />
+  <path d="M 1320 880 L 1320 965 L 1390 965" class="arrow" style="stroke: #16a34a; marker-end: url(#green-arrow);" /> <!-- G1 -->
+  <path d="M 1320 880 L 1320 1110 L 2210 1110 L 2210 965 L 2250 965" class="arrow" style="stroke: #16a34a; marker-end: url(#green-arrow);" /> <!-- G2 (routed via y=1110 empty bottom space) -->
+
+  <!-- Loop back path: F2 (Row 2) back to B1 CLI Loop (Row 1) -->
+  <!-- Runs inside the clean corridor: vertical at x=580, horizontal at y=705 -->
+  <path d="M 910 850 L 910 705 L 580 705 L 580 290 L 635 290" class="arrow" style="stroke: #0284c7; stroke-dasharray: 4 4; marker-end: url(#blue-arrow);" />
+  <text x="745" y="695" class="small" style="fill: #0284c7; font-weight: bold;" text-anchor="middle">Lặp vòng chat (while True)</text>
+
+  <!-- Legend Panel (Bottom) -->
+  <rect x="50" y="1140" width="3100" height="160" class="panel" />
+  <text x="80" y="1175" class="panel-title">CHÚ GIẢI HỆ THỐNG (LEGEND)</text>
+  
+  <!-- Row 1: Khối màu (Node Colors) -->
+  <g transform="translate(80, 1200)">
+    <rect x="0" y="0" width="20" height="20" class="box controller" />
+    <text x="30" y="15" class="small" style="font-weight: bold;">Xanh dương: Điều phối / Controller</text>
+    
+    <rect x="580" y="0" width="20" height="20" class="box dep" />
+    <text x="610" y="15" class="small" style="font-weight: bold;">Xanh lá: Bộ nhớ RAM / Logic nghiệp vụ</text>
+    
+    <rect x="1160" y="0" width="20" height="20" class="box warn" />
+    <text x="1190" y="15" class="small" style="font-weight: bold;">Cam: Vòng lặp / Điều kiện (Loop/Condition)</text>
+    
+    <rect x="1740" y="0" width="20" height="20" class="box deny" />
+    <text x="1770" y="15" class="small" style="font-weight: bold;">Đỏ: Chặn I/O / Thoát chương trình (Exit)</text>
+    
+    <rect x="2320" y="0" width="20" height="20" class="box infra" />
+    <text x="2350" y="15" class="small" style="font-weight: bold;">Tím/Hồng: Cơ sở hạ tầng / API Server</text>
+  </g>
+
+  <!-- Row 2: Đường liên kết màu (Line Colors) -->
+  <g transform="translate(80, 1255)">
+    <!-- Blue line -->
+    <line x1="0" y1="10" x2="40" y2="10" class="arrow" style="stroke: #0284c7; stroke-width: 4; marker-end: url(#blue-arrow);" />
+    <text x="55" y="15" class="small" style="font-weight: bold;">Đường Xanh dương: Luồng dữ liệu Local LLM / Stream chính</text>
+    
+    <!-- Purple line -->
+    <line x1="580" y1="10" x2="620" y2="10" class="arrow" style="stroke: #9333ea; stroke-width: 4; marker-end: url(#purple-arrow);" />
+    <text x="635" y="15" class="small" style="font-weight: bold;">Đường Tím: Luồng gọi API Cloud Gemini</text>
+    
+    <!-- Green line -->
+    <line x1="1160" y1="10" x2="1200" y2="10" class="arrow" style="stroke: #16a34a; stroke-width: 4; marker-end: url(#green-arrow);" />
+    <text x="1215" y="15" class="small" style="font-weight: bold;">Đường Xanh lá: Ghi nhớ RAM &amp; Cập nhật trạng thái</text>
+    
+    <!-- Orange line -->
+    <line x1="1740" y1="10" x2="1780" y2="10" class="arrow" style="stroke: #f97316; stroke-width: 4; marker-end: url(#orange-arrow);" />
+    <text x="1795" y="15" class="small" style="font-weight: bold;">Đường Cam: Vòng lặp tuần hoàn chat (while True)</text>
+    
+    <!-- Dashed blue line -->
+    <line x1="2320" y1="10" x2="2360" y2="10" class="dash" style="stroke: #0284c7; stroke-width: 4; marker-end: url(#blue-arrow);" />
+    <text x="2375" y="15" class="small" style="font-weight: bold;">Đường đứt nét: Phản hồi stream trả về bất đồng bộ</text>
+  </g>
+
+
+</svg>

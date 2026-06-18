@@ -1,0 +1,6 @@
+{
+  "venvPath": "/home/baudui/Downloads/llm",
+  "venv": ".venv",
+  "typeCheckingMode": "strict",
+  "pythonVersion": "3.14"
+}

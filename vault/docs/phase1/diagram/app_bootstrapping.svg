@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1050" width="1000" height="1050">
+  <defs>
+    <!-- Arrow marker -->
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155" />
+    </marker>
+    <!-- High-Fidelity Enterprise CSS Styles -->
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 800 32px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 15px Arial, sans-serif; fill: #475569; }
+      .txt { font: 700 16px Arial, sans-serif; fill: #0f172a; }
+      .small { font: 400 13px Arial, sans-serif; fill: #334155; }
+      .mono { font: 13px "Courier New", monospace; fill: #0f172a; font-weight: bold; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 20; }
+      .panel-title { font: 800 14px Arial, sans-serif; fill: #0f172a; letter-spacing: 1px; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 2; rx: 12; }
+      
+      /* Semantic colors */
+      .controller { fill: #e0f2fe; stroke: #0284c7; }
+      .dep { fill: #dcfce7; stroke: #16a34a; }
+      .infra { fill: #f3e8ff; stroke: #9333ea; }
+      .warn { fill: #fff7ed; stroke: #f97316; }
+      .deny { fill: #fee2e2; stroke: #dc2626; }
+      
+      .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 6; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" class="bg" />
+
+  <!-- Title Section -->
+  <text x="50" y="55" class="title">1. Luồng khởi chạy ứng dụng (Application Bootstrapping)</text>
+  <text x="50" y="85" class="subtitle">Sơ đồ luồng xử lý và khởi tạo vòng lặp CLI bất đồng bộ không chặn (Non-blocking)</text>
+
+  <!-- Central Panel -->
+  <g transform="translate(50, 120)">
+    <rect width="900" height="780" class="panel" />
+    <text x="40" y="35" class="panel-title">QUÁ TRÌNH KHỞI CHẠY &amp; VÒNG LẶP CLI</text>
+
+    <!-- Block 1: User Command -->
+    <g transform="translate(300, 60)">
+      <rect width="300" height="50" class="box warn" />
+      <text x="150" y="30" class="txt" text-anchor="middle">Khởi chạy từ Terminal</text>
+      <text x="150" y="44" class="small" text-anchor="middle">python main.py</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 110 L 450 140" class="arrow" />
+
+    <!-- Block 2: main() in main.py -->
+    <g transform="translate(250, 140)">
+      <rect width="400" height="55" class="box controller" />
+      <text x="200" y="25" class="txt" text-anchor="middle">main.py -> main()</text>
+      <text x="200" y="45" class="small" text-anchor="middle">Gọi asyncio.run(main_async())</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 195 L 450 225" class="arrow" />
+
+    <!-- Block 3: main_async.py print_banner -->
+    <g transform="translate(250, 225)">
+      <rect width="400" height="55" class="box controller" />
+      <text x="200" y="25" class="txt" text-anchor="middle">main_async() trong executor package</text>
+      <text x="200" y="45" class="small" text-anchor="middle">In giao diện banner chào mừng qua cli_helper</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 280 L 450 310" class="arrow" />
+
+    <!-- Block 4: initialize_client() -->
+    <g transform="translate(200, 310)">
+      <rect width="500" height="70" class="box dep" />
+      <text x="250" y="25" class="txt" text-anchor="middle">initialize_client()</text>
+      <text x="250" y="45" class="small" text-anchor="middle">Đọc cấu hình từ config -> Khởi tạo GeminiClient</text>
+      <text x="250" y="60" class="mono" text-anchor="middle">USE_LOCAL_LLM (True/False)</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 380 L 450 410" class="arrow" />
+
+    <!-- Block 5: Init ChatHistory -->
+    <g transform="translate(250, 410)">
+      <rect width="400" height="55" class="box dep" />
+      <text x="200" y="25" class="txt" text-anchor="middle">Khởi tạo ChatHistory()</text>
+      <text x="200" y="45" class="small" text-anchor="middle">Quản lý và lưu lịch sử chat trong RAM</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 465 L 450 495" class="arrow" />
+
+    <!-- Block 6: CLI Loop Block -->
+    <g transform="translate(150, 495)">
+      <rect width="600" height="250" class="box warn" style="fill: #fffbeb; stroke-dasharray: 6 6;" />
+      <text x="300" y="25" class="txt" text-anchor="middle" style="fill: #ea580c;">VÒNG LẶP CLI (while True)</text>
+
+      <!-- Non-blocking Input -->
+      <g transform="translate(50, 45)">
+        <rect width="500" height="55" class="box controller" />
+        <text x="250" y="25" class="txt" text-anchor="middle" style="font-size: 15px;">Đọc user input không chặn</text>
+        <text x="250" y="45" class="mono" text-anchor="middle">loop.run_in_executor(None, input, "You: ")</text>
+      </g>
+
+      <!-- Arrow down -->
+      <path d="M 300 100 L 300 125" class="arrow" />
+
+      <!-- Decision Box -->
+      <g transform="translate(150, 125)">
+        <rect width="300" height="50" class="box warn" />
+        <text x="150" y="30" class="txt" text-anchor="middle">Tin nhắn == "exit" hoặc "quit"?</text>
+      </g>
+
+      <!-- Yes Path -->
+      <path d="M 150 150 L 80 150 L 80 200" class="arrow" />
+      <text x="110" y="140" class="small" style="font-weight: bold; fill: #dc2626;">Đúng (Yes)</text>
+
+      <!-- Exit action -->
+      <g transform="translate(20, 200)">
+        <rect width="120" height="40" class="box deny" />
+        <text x="60" y="25" class="small" text-anchor="middle" style="font-weight: bold;">Thoát chương trình</text>
+      </g>
+
+      <!-- No Path -->
+      <path d="M 450 150 L 520 150 L 520 200" class="arrow" />
+      <text x="490" y="140" class="small" style="font-weight: bold; fill: #16a34a;">Sai (No)</text>
+
+      <!-- Send message action -->
+      <g transform="translate(430, 200)">
+        <rect width="180" height="40" class="box dep" />
+        <text x="90" y="25" class="small" text-anchor="middle" style="font-weight: bold; fill: #16a34a;">Gọi stream_chat()</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Explanation Panel at the bottom -->
+  <rect x="50" y="920" width="900" height="90" class="panel" />
+  <text x="75" y="950" class="panel-title">THÔNG TIN BỔ SUNG</text>
+  <text x="75" y="975" class="small">• Việc gọi `input()` trong `loop.run_in_executor` chạy trên thread pool phụ giúp cho luồng chính `asyncio` không bị khóa.</text>
+  <text x="75" y="995" class="small">• `initialize_client()` tự động đọc các biến môi trường cấu hình tại tệp `.env` để cấu hình connector.</text>
+</svg>

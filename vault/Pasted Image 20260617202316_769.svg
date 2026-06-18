@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1350" width="1000" height="1350">
+  <defs>
+    <!-- Arrow marker -->
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+    <!-- High-Fidelity Enterprise CSS Styles -->
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 800 32px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 15px Arial, sans-serif; fill: #475569; }
+      .txt { font: 700 16px Arial, sans-serif; fill: #0f172a; }
+      .small { font: 400 13px Arial, sans-serif; fill: #334155; }
+      .mono { font: 13px "Courier New", monospace; fill: #0f172a; font-weight: bold; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 20; }
+      .panel-title { font: 800 14px Arial, sans-serif; fill: #0f172a; letter-spacing: 1px; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 2; rx: 12; }
+      
+      /* Semantic colors */
+      .controller { fill: #e0f2fe; stroke: #0284c7; }
+      .dep { fill: #dcfce7; stroke: #16a34a; }
+      .infra { fill: #f3e8ff; stroke: #9333ea; }
+      .warn { fill: #fff7ed; stroke: #f97316; }
+      .deny { fill: #fee2e2; stroke: #dc2626; }
+      
+      .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 6; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" class="bg"/>
+
+  <!-- Title Section -->
+  <text x="50" y="55" class="title">2. Luồng dữ liệu cho stream_chat - Gemini Cloud</text>
+  <text x="50" y="85" class="subtitle">Sơ đồ luồng xử lý dữ liệu truyền phát (Streaming) qua API Cloud của Gemini khi use_local = False</text>
+
+  <!-- Central Panel -->
+  <g transform="translate(50, 120)">
+    <rect width="900" height="1080" class="panel"/>
+    <text x="40" y="35" class="panel-title">LUỒNG DỮ LIỆU CLOUD GEMINI STREAM</text>
+
+    <!-- Block 1: User Prompt Input -->
+    <g transform="translate(250, 60)">
+      <rect width="400" height="50" class="box warn"/>
+      <text x="200" y="30" class="txt" text-anchor="middle">User nhập tin nhắn</text>
+      <text x="200" y="44" class="small" text-anchor="middle">Ví dụ: "Gravity"</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 110 L 450 140" class="arrow"/>
+
+    <!-- Block 2: executor main_async -->
+    <g transform="translate(200, 140)">
+      <rect width="500" height="55" class="box controller"/>
+      <text x="250" y="25" class="txt" text-anchor="middle">main_async.py -&gt; stream_chat()</text>
+      <text x="250" y="45" class="small" text-anchor="middle">Gọi stream_chat("Gravity", history, client)</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 195 L 450 225" class="arrow"/>
+
+    <!-- Block 3: client.stream_chat_async -->
+    <g transform="translate(200, 225)">
+      <rect width="500" height="55" class="box controller"/>
+      <text x="250" y="25" class="txt" text-anchor="middle">llm_client -&gt; stream_chat_async()</text>
+      <text x="250" y="45" class="small" text-anchor="middle">Client điều phối gọi history.add_user_message("Gravity")</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 280 L 450 310" class="arrow"/>
+
+    <!-- Block 4: history.add_user_message -->
+    <g transform="translate(250, 310)">
+      <rect width="400" height="50" class="box dep"/>
+      <text x="200" y="30" class="txt" text-anchor="middle">agent/memory/add_user_message.py</text>
+      <text x="200" y="44" class="small" text-anchor="middle">Ghi nhận tin nhắn mới của User vào bộ nhớ RAM</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 360 L 450 390" class="arrow"/>
+
+    <!-- Block 5: connector.stream_chat_async -->
+    <g transform="translate(150, 390)">
+      <rect width="600" height="85" class="box dep"/>
+      <text x="300" y="25" class="txt" text-anchor="middle">gemini_cloud -&gt; stream_chat_async()</text>
+      <text x="300" y="48" class="small" text-anchor="middle">1. Định dạng history sang cấu trúc API Google (role/parts)</text>
+      <text x="300" y="68" class="small" text-anchor="middle">2. Thiết lập kết nối: httpx.AsyncClient().stream("POST", url)</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 475 L 450 505" class="arrow"/>
+
+    <!-- Block 6: Google Server Request -->
+    <g transform="translate(250, 505)">
+      <rect width="400" height="50" class="box infra"/>
+      <text x="200" y="30" class="txt" text-anchor="middle">Google Gemini API Server</text>
+      <text x="200" y="44" class="small" text-anchor="middle">Thiết lập luồng Server-Sent Events (SSE) để truyền dữ liệu</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 555 L 450 585" class="arrow"/>
+
+    <!-- Block 7: Loop SSE stream -->
+    <g transform="translate(100, 585)">
+      <rect width="700" height="260" class="box warn" style="fill: #fffbeb; stroke-dasharray: 6 6;"/>
+      <text x="350" y="25" class="txt" text-anchor="middle" style="fill: #ea580c;">VÒNG LẶP DÒNG DỮ LIỆU (SSE Stream Loop)</text>
+
+      <!-- 7a: Parse SSE JSON chunk -->
+      <g transform="translate(50, 45)">
+        <rect width="600" height="50" class="box"/>
+        <text x="300" y="30" class="small" text-anchor="middle">Trích xuất text chunk từ JSON payload thu được qua kết nối Stream</text>
+      </g>
+
+      <!-- Arrow down -->
+      <path d="M 350 95 L 350 125" class="arrow"/>
+
+      <!-- 7b: Yield text chunk -->
+      <g transform="translate(50, 125)">
+        <rect width="600" height="50" class="box controller"/>
+        <text x="300" y="30" class="txt" text-anchor="middle" style="font-size: 15px;">Yield text chunk về cho main_async</text>
+        <text x="300" y="44" class="small" text-anchor="middle">In trực tiếp token ra console bằng print(chunk, end="", flush=True)</text>
+      </g>
+
+      <!-- Arrow down -->
+      <path d="M 350 175 L 350 200" class="arrow"/>
+
+      <!-- 7c: Last Chunk Metadata -->
+      <g transform="translate(50, 200)">
+        <rect width="600" height="50" class="box dep"/>
+        <text x="300" y="30" class="small" text-anchor="middle">Nhận chunk cuối cùng chứa metadata sử dụng (usageMetadata)</text>
+        <text x="300" y="44" class="mono" text-anchor="middle">Lưu last_usage_metadata và cập nhật history</text>
+      </g>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 845 L 450 875" class="arrow"/>
+
+    <!-- Block 8: add_model_message -->
+    <g transform="translate(250, 875)">
+      <rect width="400" height="50" class="box dep"/>
+      <text x="200" y="30" class="txt" text-anchor="middle">history.add_model_message(full_response)</text>
+      <text x="200" y="44" class="small" text-anchor="middle">Lưu tin nhắn phản hồi đầy đủ của model vào RAM history</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 450 925 L 450 955" class="arrow"/>
+
+    <!-- Block 9: CLI turn stats output -->
+    <g transform="translate(200, 955)">
+      <rect width="500" height="55" class="box controller"/>
+      <text x="250" y="25" class="txt" text-anchor="middle">cli_helper.print_turn_stats()</text>
+      <text x="250" y="45" class="small" text-anchor="middle">Gọi count_tokens_tiktoken() và calculate_cost() hiển thị thông số lượt chat</text>
+    </g>
+  </g>
+
+  <!-- Explanation Panel at the bottom -->
+  <rect x="50" y="1220" width="900" height="90" class="panel"/>
+  <text x="75" y="1250" class="panel-title">THÔNG TIN BỔ SUNG</text>
+  <text x="75" y="1275" class="small">• Việc đọc và phân tích cú pháp SSE bằng thư viện `httpx` thủ công giúp kiểm soát dữ liệu hiệu quả mà không cần cài SDK.</text>
+  <text x="75" y="1295" class="small">• `usageMetadata` chỉ xuất hiện duy nhất ở gói dữ liệu kết thúc của stream từ Google API.</text>
+</svg>

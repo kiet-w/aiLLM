@@ -1,0 +1,48 @@
+# Environment variables
+.env
+
+# Python caching
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# IDE files
+.vscode/
+.idea/
+
+# Logs and data
+logs/
+data/
+
+# Obsidian Personal/Sensitive Folders
+vault/.obsidian/
+vault/Bases/
+vault/Boards/
+vault/Content/
+vault/Daily/
+vault/Dev Logs/
+vault/Excalidraw/
+vault/Finances/
+vault/Goals/
+vault/Health/
+vault/Ideas/
+vault/Jobs/
+vault/Knowledge/
+vault/Learning/
+vault/Life Chapters/
+vault/Mentions/
+vault/People/
+vault/Projects/
+vault/Reviews/
+vault/Side Biz/
+vault/Tasks/
+vault/Templates/
+vault/Untitled/
+vault/_trash/
+vault/Untitled*
+vault/Home.md

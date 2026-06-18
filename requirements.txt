@@ -1,0 +1,5 @@
+# 📦 Danh sách thư viện cần cài
+google-genai
+python-dotenv
+openai
+requests

@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" width="100%" height="100%">
+  <defs>
+    <!-- Arrow marker -->
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155" />
+    </marker>
+    <!-- High-Fidelity Enterprise CSS Styles -->
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 800 32px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 15px Arial, sans-serif; fill: #475569; }
+      .txt { font: 700 16px Arial, sans-serif; fill: #0f172a; }
+      .small { font: 400 13px Arial, sans-serif; fill: #334155; }
+      .mono { font: 13px "Courier New", monospace; fill: #0f172a; font-weight: bold; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 20; }
+      .panel-title { font: 800 14px Arial, sans-serif; fill: #0f172a; letter-spacing: 1px; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 2; rx: 12; }
+      
+      /* Semantic colors */
+      .controller { fill: #e0f2fe; stroke: #0284c7; }
+      .dep { fill: #dcfce7; stroke: #16a34a; }
+      .infra { fill: #f3e8ff; stroke: #9333ea; }
+      .warn { fill: #fff7ed; stroke: #f97316; }
+      .deny { fill: #fee2e2; stroke: #dc2626; }
+      
+      .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 6; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" class="bg" />
+
+  <!-- Title Section -->
+  <text x="50" y="55" class="title">Helper Utilities - Data Flow &amp; Logic</text>
+  <text x="50" y="85" class="subtitle">Sơ đồ khối xử lý logic của phương thức đếm token (count_tokens_tiktoken) và tính chi phí (calculate_cost)</text>
+
+  <!-- LEFT PANEL: Token Count Flow -->
+  <g transform="translate(50, 120)">
+    <!-- Panel border & Title -->
+    <rect width="670" height="630" class="panel" />
+    <text x="30" y="35" class="panel-title">1. PHƯƠNG THỨC: count_tokens_tiktoken()</text>
+
+    <!-- Entry Point -->
+    <g transform="translate(185, 70)">
+      <rect width="300" height="50" class="box controller" />
+      <text x="150" y="30" class="txt" text-anchor="middle">count_tokens_tiktoken</text>
+      <text x="150" y="44" class="small" text-anchor="middle">(text, is_local, is_input)</text>
+    </g>
+
+    <!-- Arrow to Step 1 -->
+    <path d="M 335 120 L 335 150" class="arrow" />
+
+    <!-- Step 1: Load encoder -->
+    <g transform="translate(160, 150)">
+      <rect width="350" height="50" class="box" />
+      <text x="175" y="30" class="small" text-anchor="middle">Thử nạp bộ mã hóa <tspan font-weight="bold">cl100k_base</tspan> từ tiktoken</text>
+    </g>
+
+    <!-- Branching lines -->
+    <!-- Success path -->
+    <path d="M 335 200 L 335 260" class="arrow" />
+    <text x="345" y="235" class="small" style="font-weight: bold; fill: #16a34a;">Thành công</text>
+
+    <!-- Fail path (exception) -->
+    <path d="M 510 175 L 590 175 L 590 260" class="arrow" />
+    <text x="550" y="165" class="small" style="font-weight: bold; fill: #dc2626;">Lỗi/Ngoại lệ</text>
+
+    <!-- Step 2 (Success): encoding.encode -->
+    <g transform="translate(160, 260)">
+      <rect width="350" height="50" class="box dep" />
+      <text x="175" y="30" class="small" text-anchor="middle">Thực hiện encode và đếm số lượng <tspan font-weight="bold">raw_count</tspan></text>
+    </g>
+
+    <!-- Step 2 (Fail): Fallback word split -->
+    <g transform="translate(485, 260)">
+      <rect width="160" height="50" class="box deny" />
+      <text x="80" y="30" class="small" text-anchor="middle">len(text.split())</text>
+      <text x="80" y="43" class="small" text-anchor="middle">(Ước lượng theo số từ)</text>
+    </g>
+
+    <!-- Connection from Step 2 Success to is_local check -->
+    <path d="M 335 310 L 335 340" class="arrow" />
+
+    <!-- Step 3: is_local check -->
+    <g transform="translate(185, 340)">
+      <rect width="300" height="50" class="box warn" />
+      <text x="150" y="30" class="txt" text-anchor="middle">Kiểm tra: is_local ?</text>
+    </g>
+
+    <!-- Branches of is_local -->
+    <!-- is_local = True -->
+    <path d="M 235 390 L 235 440" class="arrow" />
+    <text x="160" y="415" class="small" style="font-weight: bold;">True (Local Llama 3)</text>
+
+    <!-- is_local = False -->
+    <path d="M 435 390 L 435 440" class="arrow" />
+    <text x="445" y="415" class="small" style="font-weight: bold;">False (Gemini Cloud)</text>
+
+    <!-- Local LLM sub-branches -->
+    <g transform="translate(70, 440)">
+      <rect width="250" height="90" class="box" />
+      <text x="125" y="25" class="txt" text-anchor="middle" style="font-size: 14px;">is_input ?</text>
+      <line x1="10" y1="35" x2="240" y2="35" style="stroke: #cbd5e1; stroke-width: 1;" />
+      <text x="15" y="55" class="small" text-anchor="start">• True: <tspan font-weight="bold">raw_count + 14</tspan></text>
+      <text x="15" y="75" class="small" text-anchor="start">• False: <tspan font-weight="bold">int(raw_count * 1.2)</tspan></text>
+    </g>
+
+    <!-- Gemini Cloud sub-branches -->
+    <g transform="translate(350, 440)">
+      <rect width="250" height="90" class="box" />
+      <text x="125" y="25" class="txt" text-anchor="middle" style="font-size: 14px;">is_input ?</text>
+      <line x1="10" y1="35" x2="240" y2="35" style="stroke: #cbd5e1; stroke-width: 1;" />
+      <text x="15" y="55" class="small" text-anchor="start">• True: <tspan font-weight="bold">raw_count + 6</tspan></text>
+      <text x="15" y="75" class="small" text-anchor="start">• False: <tspan font-weight="bold">int(raw_count * 1.05)</tspan></text>
+    </g>
+
+    <!-- Merge paths and return -->
+    <path d="M 195 530 L 195 570 L 335 570" class="arrow" />
+    <path d="M 475 530 L 475 570 L 335 570" class="arrow" />
+    <path d="M 565 310 L 565 570 L 335 570" class="arrow" />
+
+    <circle cx="335" cy="570" r="6" fill="#334155" />
+    <path d="M 335 576 L 335 590" class="arrow" />
+
+    <text x="335" y="612" class="txt" text-anchor="middle" style="fill: #16a34a;">Trả về số lượng token (int)</text>
+  </g>
+
+  <!-- RIGHT PANEL: Cost Calculation Flow -->
+  <g transform="translate(770, 120)">
+    <!-- Panel border & Title -->
+    <rect width="680" height="630" class="panel" />
+    <text x="30" y="35" class="panel-title">2. PHƯƠNG THỨC: calculate_cost()</text>
+
+    <!-- Entry Point -->
+    <g transform="translate(190, 70)">
+      <rect width="300" height="50" class="box controller" />
+      <text x="150" y="30" class="txt" text-anchor="middle">calculate_cost</text>
+      <text x="150" y="44" class="small" text-anchor="middle">(input_tokens, output_tokens, use_local)</text>
+    </g>
+
+    <!-- Arrow to check use_local -->
+    <path d="M 340 120 L 340 170" class="arrow" />
+
+    <!-- Step 1: check use_local -->
+    <g transform="translate(190, 170)">
+      <rect width="300" height="50" class="box warn" />
+      <text x="150" y="30" class="txt" text-anchor="middle">Kiểm tra: use_local ?</text>
+    </g>
+
+    <!-- Branching -->
+    <!-- use_local = True -->
+    <path d="M 240 220 L 240 280" class="arrow" />
+    <text x="175" y="250" class="small" style="font-weight: bold;">True (Local LLM)</text>
+
+    <!-- use_local = False -->
+    <path d="M 440 220 L 440 280" class="arrow" />
+    <text x="445" y="250" class="small" style="font-weight: bold;">False (Cloud API)</text>
+
+    <!-- True Path: return 0.0 -->
+    <g transform="translate(120, 280)">
+      <rect width="240" height="60" class="box dep" />
+      <text x="120" y="35" class="txt" text-anchor="middle" style="fill: #16a34a;">Trả về: 0.0 USD</text>
+      <text x="120" y="48" class="small" text-anchor="middle">(Không mất phí khi chạy local)</text>
+    </g>
+
+    <!-- False Path: calculation -->
+    <g transform="translate(390, 280)">
+      <rect width="260" height="230" class="box" />
+      <text x="130" y="25" class="txt" text-anchor="middle" style="font-size: 14px; fill: #9333ea;">Đơn giá Gemini 2.5 Flash</text>
+      <line x1="10" y1="35" x2="250" y2="35" style="stroke: #cbd5e1; stroke-width: 1;" />
+      
+      <text x="15" y="60" class="small" text-anchor="start" style="font-weight: bold;">• Đơn giá Input:</text>
+      <text x="25" y="78" class="mono" text-anchor="start">$0.30 / 1,000,000 tokens</text>
+      
+      <text x="15" y="110" class="small" text-anchor="start" style="font-weight: bold;">• Đơn giá Output:</text>
+      <text x="25" y="128" class="mono" text-anchor="start">$2.50 / 1,000,000 tokens</text>
+
+      <line x1="10" y1="150" x2="250" y2="150" style="stroke: #cbd5e1; stroke-width: 1;" />
+      <text x="15" y="175" class="small" text-anchor="start" style="font-weight: bold;">• Công thức tính toán:</text>
+      <text x="15" y="195" class="mono" text-anchor="start" style="font-size: 11px;">cost = (in * 0.3 + out * 2.5) / 1M</text>
+    </g>
+
+    <!-- Connection from False Path to return -->
+    <path d="M 520 510 L 520 560 L 340 560" class="arrow" />
+    <!-- Connection from True Path to return -->
+    <path d="M 240 340 L 240 560 L 340 560" class="arrow" />
+
+    <circle cx="340" cy="560" r="6" fill="#334155" />
+    <path d="M 340 566 L 340 590" class="arrow" />
+
+    <!-- Return output -->
+    <text x="340" y="612" class="txt" text-anchor="middle" style="fill: #16a34a;">Trả về chi phí (float)</text>
+  </g>
+
+  <!-- Explanation Panel at the bottom -->
+  <rect x="50" y="780" width="1400" height="90" class="panel" />
+  <text x="75" y="810" class="panel-title">THÔNG TIN BỔ SUNG: HELPER UTILITIES</text>
+  <text x="75" y="835" class="small">• **Định mức Vocabulary**: Llama 3 có vốn từ lớn hơn GPT/Gemini nên hệ số quy đổi vocabulary scale factor được áp dụng: 1.2 cho local và 1.05 cho Cloud.</text>
+  <text x="75" y="855" class="small">• **Chat Template Overhead**: Bổ sung token cấu trúc (+14 cho local, +6 cho cloud) đối với luồng input đầu vào.</text>
+</svg>

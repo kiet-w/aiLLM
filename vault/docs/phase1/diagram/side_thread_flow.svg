@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 850" width="100%" height="100%">
+  <defs>
+    <!-- Arrow marker -->
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155" />
+    </marker>
+    <!-- High-Fidelity Enterprise CSS Styles -->
+    <style>
+      .bg { fill: #f8fafc; }
+      .title { font: 800 32px Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 15px Arial, sans-serif; fill: #475569; }
+      .txt { font: 700 16px Arial, sans-serif; fill: #0f172a; }
+      .small { font: 400 13px Arial, sans-serif; fill: #334155; }
+      .mono { font: 13px "Courier New", monospace; fill: #0f172a; font-weight: bold; }
+      .panel { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 20; }
+      .panel-title { font: 800 14px Arial, sans-serif; fill: #0f172a; letter-spacing: 1px; }
+      .box { fill: #ffffff; stroke: #334155; stroke-width: 2; rx: 12; }
+      
+      /* Semantic colors */
+      .controller { fill: #e0f2fe; stroke: #0284c7; }
+      .dep { fill: #dcfce7; stroke: #16a34a; }
+      .infra { fill: #f3e8ff; stroke: #9333ea; }
+      .warn { fill: #fff7ed; stroke: #f97316; }
+      .deny { fill: #fee2e2; stroke: #dc2626; }
+      
+      .arrow { stroke: #334155; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .dash { stroke: #64748b; stroke-width: 2; stroke-dasharray: 6 6; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" class="bg" />
+
+  <!-- Title Section -->
+  <text x="50" y="55" class="title">Sơ đồ Luồng xử lý: Side Thread (ThreadPoolExecutor)</text>
+  <text x="50" y="85" class="subtitle">Mô tả tương tác giữa Luồng chính (Event Loop) và Luồng phụ (Worker Thread) để tránh tắc nghẽn input CLI</text>
+
+  <!-- LEFT PANEL: Main Thread (Event Loop) -->
+  <g transform="translate(50, 120)">
+    <rect width="520" height="610" class="panel" />
+    <text x="30" y="35" class="panel-title">1. LUỒNG CHÍNH (EVENT LOOP THREAD)</text>
+
+    <!-- Step 1: Start main_async -->
+    <g transform="translate(80, 70)">
+      <rect width="360" height="50" class="box controller" />
+      <text x="180" y="30" class="txt" text-anchor="middle">Khởi chạy main_async()</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 260 120 L 260 160" class="arrow" />
+
+    <!-- Step 2: run_in_executor call -->
+    <g transform="translate(70, 160)">
+      <rect width="380" height="60" class="box warn" />
+      <text x="190" y="25" class="txt" text-anchor="middle">loop.run_in_executor()</text>
+      <text x="190" y="44" class="small" text-anchor="middle">Ủy quyền gọi hàm blocking input() lên luồng phụ</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 260 220 L 260 280" class="arrow" />
+
+    <!-- Step 3: Event Loop Yield -->
+    <g transform="translate(70, 280)">
+      <rect width="380" height="65" class="box dep" />
+      <text x="190" y="25" class="txt" text-anchor="middle">Trạng thái: AWAIT</text>
+      <text x="190" y="45" class="small" text-anchor="middle">Luồng chính RẢNH RỖI để chạy tác vụ khác</text>
+      <text x="190" y="58" class="small" text-anchor="middle">(vd: render stream, background tasks, timers)</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 260 345 L 260 420" class="arrow" />
+
+    <!-- Step 4: Resume & get user_msg -->
+    <g transform="translate(70, 420)">
+      <rect width="380" height="60" class="box controller" />
+      <text x="190" y="25" class="txt" text-anchor="middle">Nhận kết quả user_msg</text>
+      <text x="190" y="44" class="small" text-anchor="middle">Tiếp tục thực thi dòng lệnh sau lệnh await</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 260 480 L 260 520" class="arrow" />
+
+    <!-- Step 5: call stream_chat -->
+    <g transform="translate(80, 520)">
+      <rect width="360" height="50" class="box dep" />
+      <text x="180" y="30" class="txt" text-anchor="middle">Gọi stream_chat(user_msg)</text>
+    </g>
+  </g>
+
+  <!-- RIGHT PANEL: Side Thread Pool (Workers) -->
+  <g transform="translate(630, 120)">
+    <rect width="520" height="610" class="panel" />
+    <text x="30" y="35" class="panel-title">2. LUỒNG PHỤ (SIDE THREAD POOL)</text>
+
+    <!-- Step 1: Wait state -->
+    <g transform="translate(80, 70)">
+      <rect width="360" height="50" class="box dep" />
+      <text x="180" y="30" class="small" text-anchor="middle">Trạng thái: <tspan font-weight="bold">RẢNH RỖI</tspan> (Chờ yêu cầu từ Event Loop)</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 260 120 L 260 160" class="arrow" />
+
+    <!-- Step 2: Executing input -->
+    <g transform="translate(70, 160)">
+      <rect width="380" height="60" class="box warn" />
+      <text x="190" y="25" class="txt" text-anchor="middle">Thực thi input(prompt)</text>
+      <text x="190" y="44" class="small" text-anchor="middle">Trạng thái: <tspan font-weight="bold" fill="#f97316">BLOCKING</tspan> (Đợi người dùng bấm phím)</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 260 220 L 260 280" class="arrow" />
+
+    <!-- Step 3: User interaction -->
+    <g transform="translate(70, 280)">
+      <rect width="380" height="65" class="box controller" />
+      <text x="190" y="25" class="txt" text-anchor="middle">Người dùng nhập tin nhắn &amp; Enter</text>
+      <text x="190" y="45" class="small" text-anchor="middle">Side thread hoàn tất dòng đọc I/O bàn phím</text>
+      <text x="190" y="58" class="small" text-anchor="middle">và thu về chuỗi text đầu vào</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 260 345 L 260 420" class="arrow" />
+
+    <!-- Step 4: Return result -->
+    <g transform="translate(70, 420)">
+      <rect width="380" height="60" class="box dep" />
+      <text x="190" y="25" class="txt" text-anchor="middle">Trả kết quả về Luồng chính</text>
+      <text x="190" y="44" class="small" text-anchor="middle">Giải phóng Thread và quay lại trạng thái rảnh rỗi</text>
+    </g>
+
+    <!-- Arrow down -->
+    <path d="M 260 480 L 260 520" class="arrow" />
+
+    <!-- Step 5: Idle again -->
+    <g transform="translate(80, 520)">
+      <rect width="360" height="50" class="box" />
+      <text x="180" y="30" class="small" text-anchor="middle">Trạng thái: <tspan font-weight="bold">RẢNH RỖI</tspan> (Chờ lượt tương tác tiếp theo)</text>
+    </g>
+  </g>
+
+  <!-- INTER-PANEL CONNECTIONS (Delegation & Return arrows) -->
+  <!-- Delegation Arrow: Main Thread -> Side Thread -->
+  <path d="M 450 190 L 700 190" class="arrow" style="stroke: #f97316; stroke-dasharray: 4 4;" />
+  <text x="575" y="180" class="small" text-anchor="middle" style="fill: #ea580c; font-weight: bold;">Ủy quyền gọi</text>
+
+  <!-- Return Arrow: Side Thread -> Main Thread -->
+  <path d="M 700 450 L 450 450" class="arrow" style="stroke: #16a34a; stroke-dasharray: 4 4;" />
+  <text x="575" y="440" class="small" text-anchor="middle" style="fill: #16a34a; font-weight: bold;">Trả dữ liệu (str)</text>
+
+  <!-- Explanation Panel at the bottom -->
+  <rect x="50" y="750" width="1100" height="80" class="panel" />
+  <text x="75" y="780" class="panel-title">THÔNG TIN BỔ SUNG</text>
+  <text x="75" y="805" class="small">• Nhờ cơ chế bất đồng bộ thông qua `run_in_executor`, luồng chính (trái) không bị đứng cứng đơ khi luồng phụ (phải) đang ở trạng thái BLOCKING chờ phím.</text>
+</svg>
